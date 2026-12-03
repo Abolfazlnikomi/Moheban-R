@@ -1,6 +1,7 @@
+{% load richtext %}
 {% load static %}
 
-<footer class="mohban-footer" aria-label="اطلاعات هیئت">
+<footer class="site-footer mohban-footer" aria-label="اطلاعات هیئت">
     <div class="mohban-footer-inner">
 
         <div class="mohban-footer-grid">
@@ -10,6 +11,7 @@
                 <h2>درباره ما</h2>
 
                 <a class="mohban-footer-name" href="{% url 'home' %}">
+                    {% include "site_info/brand_mark.html" with lazy=True %}
                     {{ footer_settings.name|default:"هیئت محبان اهل‌بیت علیهم‌السلام" }}
                 </a>
 
@@ -18,29 +20,29 @@
                 </p>
 
                 {% if footer_settings.about %}
-                    {{ footer_settings.about|linebreaks }}
+                    {{ footer_settings.about|rich_html }}
                 {% endif %}
 
                 {% if footer_settings.goals %}
                     <h3>اهداف</h3>
-                    {{ footer_settings.goals|linebreaks }}
+                    {{ footer_settings.goals|rich_html }}
                 {% endif %}
 
                 {% if footer_settings.activities %}
                     <h3>فعالیت‌ها</h3>
-                    {{ footer_settings.activities|linebreaks }}
+                    {{ footer_settings.activities|rich_html }}
                 {% endif %}
             </section>
 
             <!-- ارتباط با ما -->
             <section class="mohban-footer-column">
-                <h2>ارتباط با ما</h2>
+                <h2>تماس با ما</h2>
 
                 {% if footer_settings.contact or footer_settings.phone or footer_settings.email or footer_settings.address %}
 
                     <address>
                         {% if footer_settings.contact %}
-                            {{ footer_settings.contact|linebreaks }}
+                            {{ footer_settings.contact|rich_html }}
                         {% endif %}
 
                         {% if footer_settings.phone %}
@@ -127,7 +129,7 @@
                     </li>
 
                     <li>
-                        <a href="https://www.instagram.com/moheban.srttu"
+                        <a href="{{ footer_settings.instagram_url|default:'https://www.instagram.com/moheban.srttu' }}"
                            target="_blank" rel="noopener noreferrer">
 
                             <img
@@ -158,6 +160,12 @@
                         </a>
                     </li>
 
+                    {% if footer_settings.channel_url %}
+                        <li><a href="{{ footer_settings.channel_url }}" target="_blank" rel="noopener noreferrer">کانال رسمی هیئت</a></li>
+                    {% endif %}
+                    {% for link in social_links %}
+                        <li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></li>
+                    {% endfor %}
                 </ul>
             </section>
 

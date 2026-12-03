@@ -1,0 +1,20 @@
+.workspace-records {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #f6ead1;
+  border: 1px solid #cbb99a;
+  border-radius: 1rem;
+  color: #263b2c;
+}
+.workspace-records-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-block-end: 1.2rem; }
+.workspace-filter { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block-end: 1.2rem; }
+.workspace-filter > div { flex: 1 1 10rem; min-width: 0; }
+.workspace-table-scroll { overflow: auto; }
+.workspace-table { width: 100%; border-collapse: collapse; text-align: start; }
+.workspace-table :is(th, td) { padding: .65rem; text-align: start; border-block-end: 1px solid #d9caac; }
+.workspace-table thead { background: #e4d7b8; color: #243d2e; }
+.workspace-table a { color: #234c37; text-underline-offset: .2em; }
+.workspace-record-form { max-width: 54rem; }
+.workspace-record-form :is(fieldset, .ck-editor) { min-width: 0; }
+.workspace-record-form :is(input, select, textarea) { max-width: 100%; }
+.workspace-record-form .ck-content { background: #fffbef; }

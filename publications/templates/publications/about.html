@@ -1,0 +1,17 @@
+{% extends "publications/base.html" %}
+{% load richtext %}
+{% block title %}شناسنامه | {{ label }}{% endblock %}
+{% block magazine %}
+<header class="mag-hero"><p class="mag-kicker">{{ label }}</p><h1>شناسنامهٔ نشریه</h1></header>
+<section class="mag-panel mag-prose">
+  {{ profile.about|rich_html }}
+  <dl>
+    <dt>دورهٔ انتشار</dt><dd>{{ profile.frequency|default:"اعلام نشده" }}</dd>
+    <dt>مدیرمسئول</dt><dd>{{ profile.publisher|default:"اعلام نشده" }}</dd>
+    <dt>سردبیر</dt><dd>{{ profile.editor|default:"اعلام نشده" }}</dd>
+    <dt>اعضای تحریریه</dt><dd>{{ profile.staff|rich_html|default:"اعلام نشده" }}</dd>
+  </dl>
+  {% if profile.email %}<p><a href="mailto:{{ profile.email }}"><bdi>{{ profile.email }}</bdi></a></p>{% endif %}
+  {% if profile.contact_url %}<p><a href="{{ profile.contact_url }}">راه ارتباطی نشریه</a></p>{% endif %}
+</section>
+{% endblock %}

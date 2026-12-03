@@ -1,4 +1,5 @@
 {% extends "night_gatherings/layout.html" %}
+{% load richtext %}
 {% block title %}{{ gathering.title }} | تجمعات شبانه{% endblock %}
 {% block gatherings %}
 <a class="back" href="{% url 'night_gatherings:list' %}{{ scope.query }}">بازگشت به تجمعات شبانه</a>
@@ -10,7 +11,7 @@
     {% if gathering.guests %}<p>سخنران، مداح یا مهمان: {{ gathering.guests }}</p>{% endif %}
   </header>
   {% if gathering.poster %}<img class="detail-cover" src="{% url 'night_gatherings:poster' gathering.pk %}" alt="پوستر {{ gathering.title }}">{% endif %}
-  <div class="prose">{{ gathering.description|linebreaks }}</div>
+  <div class="prose">{{ gathering.description|rich_html }}</div>
   {% if site_announcements %}
     <section>
       <h2>اطلاعیه‌های مرتبط</h2>
@@ -27,7 +28,7 @@
           <h3>{{ notice.title }}</h3>
           <p>{{ notice.starts_at|default:gathering.starts_at|date:"Y/m/d، H:i" }} · {{ notice.venue|default:gathering.venue }}</p>
           {% if notice.poster %}<img class="detail-cover" src="{% url 'night_gatherings:notice_poster' notice.pk %}" alt="پوستر {{ notice.title }}" loading="lazy">{% endif %}
-          <div class="prose">{{ notice.description|linebreaks }}</div>
+          <div class="prose">{{ notice.description|rich_html }}</div>
         </article>
       {% endfor %}
     </section>
@@ -39,7 +40,7 @@
         <article id="report-{{ report.pk }}">
           <h3>{{ report.title }}</h3>
           {% if report.summary %}<p>{{ report.summary }}</p>{% endif %}
-          <div class="prose">{{ report.description|linebreaks }}</div>
+          <div class="prose">{{ report.description|rich_html }}</div>
           <div class="gallery">
             {% for item in items %}
               {% include "night_gatherings/player.html" with source=item.source local_url=item.local_url post=report %}

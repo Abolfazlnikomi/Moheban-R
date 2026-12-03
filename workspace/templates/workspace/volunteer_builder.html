@@ -1,0 +1,48 @@
+{% extends "workspace/volunteer_base.html" %}
+{% block volunteer %}
+  <header class="volunteer-card">
+    <h1>فرم‌ساز خادمی</h1>
+    {% if form %}
+      <p>نوع پاسخ و تیک «الزامی» را برای هر سؤال همین‌جا تعیین کنید. برای برداشتن سؤال از فرم، تیک «نمایش در فرم» را بردارید؛ پاسخ‌های قبلی باقی می‌مانند.</p>
+      <p>برای خروجی توانمندی‌ها، یک سؤال تک‌انتخابی یا چندانتخابی بسازید و هر توانمندی، مثل تدوین، را در یک سطر بنویسید.</p>
+    {% else %}
+      <p>ثبت‌نام: {% if config.enabled %}باز{% else %}بسته{% endif %}</p>
+      {% if change_url %}<a href="{{ change_url }}">ویرایش فرم</a>{% endif %}
+    {% endif %}
+    <a href="{% url 'registrations_campaigns:volunteer' %}">مشاهدهٔ فرم عمومی</a>
+  </header>
+  {% if form %}
+    <form method="post" class="volunteer-builder">
+      {% csrf_token %}
+      <div class="volunteer-card">
+        {{ form.non_field_errors }}
+        {{ form.enabled }} {{ form.enabled.label_tag }}
+        {{ form.enabled.errors }}
+      </div>
+      {{ question_set.management_form }}
+      {{ question_set.non_form_errors }}
+      {% for question in question_set %}
+        <fieldset class="volunteer-card">
+          <legend>{% if question.instance.pk %}{{ question.instance.label }}{% else %}افزودن سؤال جدید{% endif %}</legend>
+          {% for hidden in question.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+          {{ question.non_field_errors }}
+          <div class="volunteer-question-grid">
+            {% for field in question.visible_fields %}
+              <div class="volunteer-field">{{ field.label_tag }} {{ field }}
+                {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+                {{ field.errors }}
+              </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+      <button type="submit">ذخیرهٔ فرم و سؤال‌ها</button>
+    </form>
+  {% else %}
+    <ul class="volunteer-card">
+      {% for question in questions %}
+        <li>{{ question.label }} — {{ question.get_kind_display }}{% if question.required %}، الزامی{% endif %}{% if not question.active %}، پنهان{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

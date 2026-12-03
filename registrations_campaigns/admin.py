@@ -3,15 +3,37 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.urls import path, reverse
 from django.utils.html import format_html, format_html_join
+from django.views.decorators.http import require_POST
 
 from dorm_heiat.admin import UnitContentAdmin
 
-from .exports import campaign_export, volunteer_export
-from .models import Campaign, CampaignEntry, CampaignField, VolunteerApplication, VolunteerSection, VolunteerSettings
+from .exports import (campaign_export, display_volunteer_answer, filter_volunteer_option,
+                      volunteer_export, volunteer_export_options)
+from .forms import VolunteerQuestionForm
+from .jalali import jalali_display
+from .models import Campaign, CampaignEntry, CampaignField, VolunteerApplication, VolunteerField, VolunteerSettings
+
+
+class VolunteerQuestionInline(admin.StackedInline):
+    model = VolunteerField
+    form = VolunteerQuestionForm
+    extra = 1
+    max_num = 80
+    can_delete = False
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.has_perm('registrations_campaigns.view_volunteersettings')
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.has_perm('registrations_campaigns.change_volunteersettings')
+
+    has_add_permission = has_change_permission
 
 
 @admin.register(VolunteerSettings)
 class VolunteerSettingsAdmin(admin.ModelAdmin):
+    inlines = (VolunteerQuestionInline,)
+
     def has_add_permission(self, request):
         return super().has_add_permission(request) and not VolunteerSettings.objects.exists()
 
@@ -19,21 +41,16 @@ class VolunteerSettingsAdmin(admin.ModelAdmin):
         return False
 
 
-@admin.register(VolunteerSection)
-class VolunteerSectionAdmin(admin.ModelAdmin):
-    list_display = ('name', 'active')
-    list_filter = ('active',)
-    search_fields = ('name',)
-
-
 @admin.register(VolunteerApplication)
 class VolunteerApplicationAdmin(admin.ModelAdmin):
-    list_display = ('first_name', 'last_name', 'section', 'status', 'created_at')
-    list_filter = ('status', 'section', 'created_at')
-    search_fields = ('first_name', 'last_name', 'phone', 'national_id', 'skills')
-    readonly_fields = ('first_name', 'last_name', 'phone', 'national_id', 'birth_date', 'skills',
-                       'section', 'availability', 'created_at')
+    list_display = ('__str__', 'phone', 'status', 'created_at')
+    list_filter = ('status', 'created_at')
+    search_fields = ('first_name', 'last_name', 'phone', 'national_id')
+    readonly_fields = ('first_name', 'last_name', 'phone', 'national_id', 'display_birth_date',
+                       'display_answers', 'created_at')
+    fields = (*readonly_fields, 'status')
     actions = ('export_excel',)
+    change_list_template = 'registrations_campaigns/admin_volunteer_list.html'
 
     def has_add_permission(self, request):
         return False
@@ -45,6 +62,40 @@ class VolunteerApplicationAdmin(admin.ModelAdmin):
 
     @admin.action(permissions=['export'], description='خروجی Excel درخواست‌های انتخاب‌شده')
     def export_excel(self, request, queryset):
+        return volunteer_export(queryset)
+
+    @admin.display(description='تاریخ تولد (شمسی)')
+    def display_birth_date(self, obj):
+        return jalali_display(obj.birth_date)
+
+    @admin.display(description='پاسخ‌های فرم')
+    def display_answers(self, obj):
+        return format_html_join('', '<p><strong>{}:</strong> {}</p>', (
+            (answer['label'], display_volunteer_answer(answer['value'])) for answer in obj.answers
+        ))
+
+    def changelist_view(self, request, extra_context=None):
+        if self.has_export_permission(request):
+            extra_context = {
+                **(extra_context or {}),
+                'export_url': reverse('admin:registrations_campaigns_volunteer_export',
+                                      current_app=self.admin_site.name),
+                'export_options': volunteer_export_options(self.get_queryset(request)),
+            }
+        return super().changelist_view(request, extra_context)
+
+    def get_urls(self):
+        return [
+            path('export/', self.admin_site.admin_view(require_POST(self.export_view)),
+                 name='registrations_campaigns_volunteer_export'),
+        ] + super().get_urls()
+
+    def export_view(self, request):
+        if not self.has_export_permission(request):
+            raise PermissionDenied
+        queryset = self.get_queryset(request)
+        if request.POST.get('mode') != 'all':
+            queryset = filter_volunteer_option(queryset, request.POST.get('option', ''))
         return volunteer_export(queryset)
 
 

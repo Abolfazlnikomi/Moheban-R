@@ -1,16 +1,34 @@
-from django.core.validators import URLValidator
+from pathlib import Path
+from uuid import uuid4
+
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator, URLValidator
 from django.db import models
+from site_ui.richtext import RichTextField
 
 
 web_link = URLValidator(schemes=['https', 'http'])
+LOGO_TYPES = {'.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg'}
+
+
+def logo_path(instance, filename):
+    return f'branding/{uuid4().hex}{Path(filename).suffix.lower()}'
+
+
+def validate_logo_size(value):
+    if not getattr(value, '_committed', False) and value.size > 2 * 1024 * 1024:
+        raise ValidationError('حجم تصویر لوگو نباید بیشتر از ۲ مگابایت باشد.')
 
 
 class FooterSettings(models.Model):
+    logo = models.ImageField('لوگوی سایت', upload_to=logo_path, blank=True, validators=[
+        FileExtensionValidator([extension[1:] for extension in LOGO_TYPES]), validate_logo_size,
+    ], help_text='PNG، WebP یا JPEG تا ۲ مگابایت. در هدر، فوتر، حساب کاربری، پنل و تب مرورگر نمایش داده می‌شود.')
     name = models.CharField('نام هیئت', max_length=150, default='هیئت محبان اهل‌بیت علیهم‌السلام')
-    about = models.TextField('معرفی هیئت', blank=True, default='پایگاه فرهنگی و مذهبی محبان')
-    goals = models.TextField('اهداف', blank=True)
-    activities = models.TextField('فعالیت‌ها', blank=True)
-    contact = models.TextField('توضیحات تماس', blank=True)
+    about = RichTextField('معرفی هیئت', blank=True, default='پایگاه فرهنگی و مذهبی محبان')
+    goals = RichTextField('اهداف', blank=True)
+    activities = RichTextField('فعالیت‌ها', blank=True)
+    contact = RichTextField('توضیحات تماس', blank=True)
     phone = models.CharField('شماره تماس', max_length=80, blank=True)
     email = models.EmailField('ایمیل', blank=True)
     address = models.TextField('نشانی', blank=True)
@@ -19,8 +37,8 @@ class FooterSettings(models.Model):
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(pk=1), name='site_info_single_footer')]
-        verbose_name = 'اطلاعات فوتر'
-        verbose_name_plural = 'اطلاعات فوتر'
+        verbose_name = 'هویت بصری و فوتر'
+        verbose_name_plural = 'هویت بصری و فوتر'
 
     def __str__(self):
         return self.name

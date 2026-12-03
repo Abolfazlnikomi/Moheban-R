@@ -6,6 +6,7 @@
 {% block portal_title %}مدیریت پخش زنده{% endblock %}
 
 {% block extra_css %}
+{{ form.media }}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'live/management.css' %}">
 {% endblock %}

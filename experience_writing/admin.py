@@ -5,7 +5,7 @@ from .models import ExperienceAccess, Scope, Subgroup
 
 class ExperienceAccessInline(admin.StackedInline):
     model = ExperienceAccess
-    fields = ('enabled', 'scopes')
+    fields = ('enabled', 'can_write', 'scopes')
     filter_horizontal = ('scopes',)
     extra = 1
     max_num = 1

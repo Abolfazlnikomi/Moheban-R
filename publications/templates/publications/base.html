@@ -1,0 +1,17 @@
+{% extends "site_ui/base.html" %}
+{% load static %}
+{% block title %}{{ label }}{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'publications/magazine.css' %}">{% if user.is_authenticated and comment_form %}{{ comment_form.media }}{% endif %}{% endblock %}
+{% block extra_head %}{% if canonical %}<link rel="canonical" href="{{ canonical }}"><meta property="og:title" content="{{ item.title }}">{% if item.summary %}<meta property="og:description" content="{{ item.summary }}">{% endif %}{% endif %}{% endblock %}
+{% block content %}
+<div class="magazine">
+  <nav class="mag-nav" aria-label="نشریه">
+    <a class="mag-brand" href="{% url 'publications:list' %}{{ scope.query }}">{{ label }}</a>
+    <a href="{% url 'publications:articles' %}{{ scope.query }}">مقالات</a>
+    <a href="{% url 'publications:about' %}">شناسنامه</a>
+    <a href="{% url 'publications:newsletter' %}">خبرنامه</a>
+  </nav>
+  {% if messages %}<ul class="mag-panel" role="status">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
+  {% block magazine %}{% endblock %}
+</div>
+{% endblock %}

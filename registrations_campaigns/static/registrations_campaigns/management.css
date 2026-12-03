@@ -1,0 +1,23 @@
+.volunteer-manager, .volunteer-builder { display: grid; gap: 1.25rem; }
+.volunteer-builder > button { justify-self: start; }
+.volunteer-card { min-width: 0; margin: 0; padding: clamp(1rem, 3vw, 1.8rem); background: #f6ead2; border: 1px solid #cbbc9b; border-radius: 1rem; color: #20352c; }
+.volunteer-card :is(h1, h2, legend) { font-weight: 800; margin-block: 0 .45rem; }
+.volunteer-card legend { padding-inline: .45rem; }
+.volunteer-card ul { padding-inline-start: 1.5rem; }
+.volunteer-card p { margin-block: .5rem; }
+.volunteer-question-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+.volunteer-field label, .volunteer-field small { display: block; }
+.volunteer-field :is(textarea, select, input:not([type="checkbox"])) { width: 100%; }
+.volunteer-manager :is(textarea, select, input:not([type="checkbox"])) { min-height: 2.6rem; padding: .35rem .6rem; font: inherit; border: 1px solid #8fa59a; border-radius: .5rem; background: #fff; color: inherit; }
+.volunteer-manager input[type="checkbox"] { accent-color: #12624a; width: 1rem; height: 1rem; }
+.volunteer-manager button { border: 0; padding: .6rem 1rem; border-radius: .5rem; background: #12624a; color: #fff; font: inherit; cursor: pointer; }
+.volunteer-manager a { color: #12624a; text-decoration: underline; text-underline-offset: .2em; }
+.volunteer-manager :focus-visible { outline: 3px solid #ab6b15; outline-offset: 2px; }
+.volunteer-manager .errorlist { color: #9b1a2a; }
+.volunteer-actions, .volunteer-export-actions, .volunteer-export-actions form { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.volunteer-export-actions { gap: 1rem; margin-block-start: 1rem; }
+.volunteer-export-actions select { max-width: 100%; }
+.volunteer-table-wrap { overflow-x: auto; }
+.volunteer-table-wrap table { width: 100%; border-collapse: collapse; text-align: start; }
+.volunteer-table-wrap :is(td, th) { text-align: start; border-bottom: 1px solid #dce7e0; padding: .65rem; }
+.volunteer-table-wrap + nav { margin-block-start: 1rem; }

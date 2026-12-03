@@ -74,12 +74,13 @@ class AccountTests(TestCase):
     def test_member_dashboard_loads_its_own_theme_and_account_actions(self):
         self.client.force_login(self.user)
         dashboard = self.client.get(reverse('account'))
-        for asset in ('site_ui/account-dashboard.css', 'site_ui/account-portal.css', 'site_ui/account-portal.js', 'accounts/mihrab.svg'):
+        for asset in ('site_ui/account-dashboard.css', 'site_ui/account-portal.css', 'site_ui/account-portal.js', 'accounts/dashboard.css', 'accounts/mihrab.svg'):
             self.assertContains(dashboard, static(asset))
             self.assertIsNotNone(finders.find(asset))
         self.assertContains(dashboard, 'id="account-menu"')
         self.assertContains(dashboard, 'aria-controls="account-menu"')
         self.assertContains(dashboard, 'id="account-activity"')
+        self.assertContains(dashboard, 'class="account-home-details"')
         self.assertContains(dashboard, 'href="#account-activity"', count=1)
         self.assertContains(dashboard, 'href="#account-profile"', count=2)
         self.assertContains(dashboard, 'id="member-profile-heading">پروفایل و امنیت حساب</h2>')
@@ -90,6 +91,7 @@ class AccountTests(TestCase):
         self.assertContains(dashboard, f'href="{reverse("password_change")}"')
         self.assertNotContains(dashboard, 'href="/staff/"')
         self.assertNotContains(self.client.get(reverse('home')), static('site_ui/account-portal.css'))
+        self.assertNotContains(self.client.get(reverse('home')), static('accounts/dashboard.css'))
 
     def test_member_dashboard_lists_only_public_announcements_and_next_public_gathering(self):
         now = timezone.now()
@@ -259,11 +261,16 @@ class AccountTests(TestCase):
             if resource.parent is not None:
                 continue
             with self.subTest(resource=resource.key):
+                model_name = resource.model._meta.model_name
                 response = self.client.get(resource.url('changelist'))
-                self.assertTemplateUsed(response, 'workspace/list.html')
+                list_template = ('workspace/volunteer_list.html'
+                                 if model_name in ('volunteersettings', 'volunteerapplication')
+                                 else 'workspace/list.html')
+                self.assertTemplateUsed(response, list_template)
                 self.assertNotContains(response, '/static/admin/')
                 form_response = self.client.get(resource.url('add'))
-                if resource.model._meta.model_name in ('campaignentry', 'volunteerapplication', 'footersettings'):
+                if model_name in ('articlecomment', 'campaignentry', 'volunteerapplication',
+                                  'volunteersettings', 'footersettings'):
                     self.assertEqual(form_response.status_code, 403)
                 else:
                     self.assertTemplateUsed(form_response, 'workspace/form.html')

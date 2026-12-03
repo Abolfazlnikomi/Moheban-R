@@ -1,4 +1,5 @@
 {% load static site_footer %}
+{% site_brand as brand %}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -6,33 +7,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     
-    <meta name="theme-color" content="#081f2b">
+    <meta name="theme-color" content="#e8dbc0">
     <meta name="description" content="محبان؛ پایگاه فرهنگی و مذهبی هیئت محبان اهل‌بیت علیهم‌السلام">
 
     <title>{% block title %}محبان{% endblock %}</title>
+    <link rel="icon" href="{{ brand.logo_url }}">
 
     <link rel="stylesheet" href="{% static 'site_ui/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'site_ui/base.css' %}">
+    <link rel="stylesheet" href="{% static 'site_info/brand.css' %}">
     <link rel="stylesheet" href="{% static 'site_info/footer.css' %}">
     {% block extra_css %}{% endblock %}
+    {% block extra_head %}{% endblock %}
 </head>
 
-<body id="page-top" class="mohban-site{% block body_class %}{% endblock %}">
+<body id="page-top" class="mohban-site {% block body_class %}{% endblock %}" data-theme="{{ site_theme }}">
 
 {% block site_header %}
 <header class="site-header">
     <div class="site-header-inner">
 
         <a class="site-brand" href="{% url 'home' %}{{ scope.query }}">
-            <span class="site-brand-icon" aria-hidden="true">
-                <svg viewBox="0 0 40 40" fill="none">
-                    <path d="M20 3C18 11 7 13 7 23v12h26V23C33 13 22 11 20 3Z"
-                          stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M20 13v13m-6.5-6.5h13"
-                          stroke="currentColor" stroke-width="1.5"/>
-                    <circle cx="20" cy="20" r="2" fill="currentColor"/>
-                </svg>
-            </span>
+            {% include "site_info/brand_mark.html" %}
 
             <span class="brand-content">
                 <strong>محبان</strong>

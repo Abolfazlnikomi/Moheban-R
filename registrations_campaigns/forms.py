@@ -1,10 +1,12 @@
 import re
-from datetime import date
-
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.forms import inlineformset_factory
 
-from .models import CampaignEntry, CampaignField, VolunteerApplication, VolunteerSection
+from .jalali import JalaliDateField, jalali_display
+from .models import (CampaignEntry, CampaignField, VolunteerApplication, VolunteerField,
+                     VolunteerSelection, VolunteerSettings)
 
 DIGITS = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
 
@@ -22,39 +24,104 @@ class PhoneField(forms.CharField):
         super().__init__(max_length=32, widget=forms.TextInput(attrs={'type': 'tel', 'dir': 'ltr'}), **kwargs)
 
     def clean(self, value):
-        return normalize_phone(super().clean(value))
+        value = super().clean(value)
+        return normalize_phone(value) if value else ''
 
 
-class VolunteerForm(forms.ModelForm):
-    phone = PhoneField(label='شماره تماس')
-    national_id = forms.CharField(label='کد ملی', max_length=10, min_length=10,
-                                  widget=forms.TextInput(attrs={'inputmode': 'numeric', 'dir': 'ltr'}))
-    section = forms.ModelChoiceField(label='بخش موردعلاقه', queryset=VolunteerSection.objects.filter(active=True))
-    birth_date = forms.DateField(label='تاریخ تولد', required=False, input_formats=['%Y-%m-%d'],
-                                 widget=forms.DateInput(attrs={'type': 'date'}), help_text='تاریخ میلادی.')
-
+class VolunteerQuestionForm(forms.ModelForm):
     class Meta:
-        model = VolunteerApplication
-        fields = ('first_name', 'last_name', 'phone', 'national_id', 'birth_date', 'skills', 'section', 'availability')
+        model = VolunteerField
+        fields = ('label', 'kind', 'options', 'required', 'active', 'order')
+        widgets = {'options': forms.Textarea(attrs={'rows': 3})}
 
-    def __init__(self, *args, settings, **kwargs):
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for name in ('birth_date', 'skills', 'availability'):
-            self.fields[name].required = getattr(settings, f'require_{name}')
+        if self.instance.key:
+            self.fields['kind'].disabled = True
 
-    def clean_national_id(self):
-        value = self.cleaned_data['national_id'].translate(DIGITS)
+
+VolunteerQuestionSet = inlineformset_factory(
+    VolunteerSettings, VolunteerField, form=VolunteerQuestionForm,
+    extra=1, can_delete=False, max_num=80, validate_max=True,
+)
+
+
+class SingleOptionField(forms.ChoiceField):
+    def clean(self, value):
+        if isinstance(value, list):
+            if len(value) != 1:
+                raise ValidationError('فقط یک گزینه انتخاب کنید.')
+            value = value[0]
+        return super().clean(value)
+
+
+class SingleOptionWidget(forms.RadioSelect):
+    def value_from_datadict(self, data, files, name):
+        return data.getlist(name) if hasattr(data, 'getlist') and len(data.getlist(name)) > 1 else data.get(name)
+
+
+class NationalIDField(forms.CharField):
+    def clean(self, value):
+        value = super().clean(value).translate(DIGITS)
+        if not value:
+            return ''
         if re.fullmatch(r'[0-9]{10}', value) and len(set(value)) > 1:
             remainder = sum(int(digit) * weight for digit, weight in zip(value[:9], range(10, 1, -1))) % 11
             if int(value[-1]) == (remainder if remainder < 2 else 11 - remainder):
                 return value
         raise ValidationError('کد ملی معتبر وارد کنید.')
 
-    def clean_birth_date(self):
-        value = self.cleaned_data['birth_date']
-        if value and (value > date.today() or value.year < 1900):
-            raise ValidationError('تاریخ تولد معتبر وارد کنید.')
-        return value
+
+class VolunteerForm(forms.Form):
+    def __init__(self, *args, questions, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.questions = questions
+        for question in questions:
+            self.fields[self.field_name(question)] = self.build_field(question)
+
+    @staticmethod
+    def field_name(question):
+        return question.key or f'custom_{question.pk}'
+
+    @staticmethod
+    def build_field(question):
+        args = {'label': question.label, 'required': question.required}
+        if question.key == 'phone':
+            return PhoneField(**args)
+        if question.key == 'national_id':
+            return NationalIDField(max_length=10, min_length=10,
+                                   widget=forms.TextInput(attrs={'inputmode': 'numeric', 'dir': 'ltr'}), **args)
+        if question.kind == VolunteerField.Kind.DATE:
+            return JalaliDateField(birth_date=question.key == 'birth_date', **args)
+        if question.kind in VolunteerField.CHOICE_KINDS:
+            choices = [(value, value) for value in question.option_values()]
+            if question.kind == VolunteerField.Kind.MULTIPLE:
+                return forms.MultipleChoiceField(choices=choices, widget=forms.CheckboxSelectMultiple, **args)
+            if not question.required:
+                choices.insert(0, ('', 'بدون انتخاب'))
+            return SingleOptionField(choices=choices, widget=SingleOptionWidget, **args)
+        if question.kind == VolunteerField.Kind.LONG_TEXT:
+            return forms.CharField(max_length=2000, widget=forms.Textarea(attrs={'rows': 4}), **args)
+        return forms.CharField(max_length=100 if question.key else 250, **args)
+
+    @transaction.atomic
+    def save(self):
+        application = VolunteerApplication()
+        selections = []
+        for question in self.questions:
+            value = self.cleaned_data[self.field_name(question)]
+            if question.key:
+                setattr(application, question.key, value)
+                continue
+            if question.kind in VolunteerField.CHOICE_KINDS and value:
+                for option in dict.fromkeys(value if isinstance(value, list) else [value]):
+                    selections.append(VolunteerSelection(application=application, field=question, value=option))
+            if question.kind == VolunteerField.Kind.DATE:
+                value = jalali_display(value)
+            application.answers.append({'id': question.pk, 'label': question.label, 'value': value})
+        application.save()
+        VolunteerSelection.objects.bulk_create(selections)
+        return application
 
 
 class CampaignEntryForm(forms.ModelForm):
@@ -89,4 +156,3 @@ class CampaignEntryForm(forms.ModelForm):
         if commit:
             entry.save()
         return entry
-

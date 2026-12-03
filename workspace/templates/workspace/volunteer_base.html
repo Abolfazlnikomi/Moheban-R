@@ -1,0 +1,9 @@
+{% extends "site_ui/workspace_base.html" %}
+{% load static %}
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'registrations_campaigns/management.css' %}">
+{% endblock %}
+{% block workspace %}
+  <div class="volunteer-manager">{% block volunteer %}{% endblock %}</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+.account-home {
+    --dash-gap: clamp(1.2rem, 2.5vw, 2.15rem);
+    --dash-card: #fff7e8;
+    --dash-line: #d9cbaa;
+    display: grid;
+    gap: var(--dash-gap);
+}
+
+.account-home .portal-welcome {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(9rem, .75fr);
+    align-items: center;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 3.5vw, 2.75rem);
+    border: 1px solid #42674f;
+    border-radius: 1.35rem;
+    color: #fff9ec;
+    background: radial-gradient(ellipse at 5% 20%, #345b44, transparent 70%), #122f26;
+    box-shadow: 0 .75rem 1.75rem #1a352627;
+}
+
+.account-home .portal-welcome :focus-visible { outline-color: #efd49f; }
+.portal-welcome-label {
+    display: flex;
+    align-items: center;
+    gap: .48rem;
+    color: #efd49f;
+    font-size: .85rem;
+    font-weight: 750;
+}
+.portal-welcome-label .portal-icon { width: 1rem; height: 1rem; }
+.account-home .portal-welcome h1 {
+    margin-block: .35rem;
+    font-size: clamp(1.75rem, 3.35vw, 3rem);
+    font-weight: 850;
+    line-height: 1.36;
+}
+.portal-welcome-description { color: #dde8d9; font-size: .95rem; }
+.portal-gold-button { margin-block-start: 1rem; color: #21382a; background: #efd49f; }
+.portal-gold-button:hover { background: #ffe4b4; }
+.portal-welcome-aside {
+    display: grid;
+    justify-items: center;
+    gap: .3rem;
+    padding-inline-start: .85rem;
+    border-inline-start: 1px solid #efd49f44;
+    text-align: center;
+    color: #f0d8ae;
+}
+.portal-welcome-art { display: block; width: min(100%, 10.25rem); height: auto; }
+.portal-salawat { font-size: .93rem; }
+
+.account-home h2 { margin-block-end: .7rem; font-size: clamp(1.14rem, 1.9vw, 1.4rem); }
+.portal-shortcuts, .account-home-details { display: grid; gap: .85rem; }
+.portal-shortcuts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.account-home-details { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(.85rem, 2.3vw, 1.4rem); align-items: start; }
+
+.account-card, .portal-shortcut {
+    min-width: 0;
+    border: 1px solid var(--dash-line);
+    border-radius: 1rem;
+    box-shadow: 0 .32rem .8rem #42351b0d;
+}
+.account-home .portal-shortcut {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 4.8rem;
+    padding: .65rem .8rem;
+    color: var(--member-ink);
+    background: var(--dash-card);
+    text-decoration: none;
+    transition: border-color .18s ease, background-color .18s ease;
+}
+.account-home .portal-shortcut:is(:hover, :focus-visible) { border-color: #8b9c79; background: #fffaf0; }
+.portal-shortcut .member-icon { flex: none; width: 2.5rem; border-radius: .65rem; }
+.portal-shortcut strong, .portal-shortcut small { display: block; }
+.portal-shortcut strong { font-size: .94rem; }
+.portal-shortcut small { color: var(--member-muted); font-size: .76rem; }
+.portal-shortcut .portal-shortcut-arrow { width: 1rem; height: 1rem; margin-inline-start: auto; color: var(--member-accent); }
+
+.account-card { background: var(--dash-card); }
+.portal-feed-card, .portal-settings-details { display: grid; gap: .45rem; padding: .95rem 1.1rem; }
+.portal-feed-card + .portal-feed-card { border-block-start: 1px solid var(--dash-line); }
+.portal-feed-card h3 {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--member-accent);
+    font-size: .94rem;
+    font-weight: 780;
+}
+.portal-feed-card p { color: var(--member-muted); font-size: .86rem; }
+.portal-featured-link, .portal-announcements a { color: var(--member-ink); text-underline-offset: .22em; }
+.portal-featured-link { font-weight: 750; }
+.portal-text-link { justify-self: start; padding-block: .3rem; font-size: .84rem; }
+.portal-text-link span { margin-inline-start: .15rem; }
+.portal-announcements { list-style: none; padding: 0; margin: 0; font-size: .9rem; }
+.portal-announcements li + li { margin-block-start: .25rem; }
+.portal-settings-details { gap: .8rem; }
+.portal-settings-details .member-button { justify-self: start; background: #254c39; }
+.portal-settings-details .member-button:hover { background: #183b2b; }
+.portal-settings-details .member-profile > div + div { border-color: var(--dash-line); }
+
+@media (max-width: 64rem) and (min-width: 52.01rem), (max-width: 44rem) {
+    .account-home-details { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 37rem) {
+    .account-home .portal-welcome { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+    .portal-welcome-aside { justify-items: start; padding: .65rem 0 0; border-inline-start: 0; border-block-start: 1px solid #efd49f44; text-align: start; }
+    .portal-welcome-art { display: none; }
+}

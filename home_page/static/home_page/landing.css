@@ -1,9 +1,9 @@
 body.landing-page {
-    --landing-paper: #fbfaf7;
-    --landing-ink: #112b35;
-    --landing-muted: #51666c;
-    --landing-dark: #081f2b;
-    --landing-line: #e4e4dc;
+    --landing-paper: #e8dbc0;
+    --landing-ink: #203c30;
+    --landing-muted: #4e604e;
+    --landing-dark: #193e31;
+    --landing-line: #cdbd9c;
     --landing-gold: #ebce9a;
     --hero-radius: clamp(1rem, 2.5vw, 2rem);
     background: var(--landing-paper);
@@ -12,7 +12,7 @@ body.landing-page {
 
 .landing-page::before { display: none; }
 .landing-page .site-header {
-    background: #fbfaf7f5;
+    background: #f3e7cdf5;
     backdrop-filter: blur(10px);
     border-color: var(--landing-line);
     box-shadow: none;

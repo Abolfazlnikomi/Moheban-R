@@ -385,3 +385,4 @@ body .mohban-footer .mohban-footer-bottom {
         text-align: center;
     }
 }
+.mohban-footer .mohban-footer-name { display: inline-flex; align-items: center; gap: .65rem; }

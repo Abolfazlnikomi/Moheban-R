@@ -5,11 +5,17 @@
 {% block extra_css %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'site_ui/workspace.css' %}">
+<link rel="stylesheet" href="{% static 'experience_writing/experience.css' %}">
 {% endblock %}
 {% block portal_body %}
-<div class="workspace">
+<div class="workspace experiences">
   {% if request.resolver_match.url_name != 'index' %}
     <nav class="workspace-nav" aria-label="مسیر بخش"><a href="{% url 'experience_writing:index' %}">بازگشت به تجربه‌ها</a></nav>
+  {% endif %}
+  {% if messages %}
+    <ul class="member-glass workspace-panel experience-notices" role="status">
+      {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+    </ul>
   {% endif %}
   {% block experiences %}{% endblock %}
 </div>

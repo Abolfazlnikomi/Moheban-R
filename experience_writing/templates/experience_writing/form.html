@@ -1,18 +1,19 @@
 {% extends "experience_writing/base.html" %}
+{% block extra_css %}{{ block.super }}{{ form.media }}{% endblock %}
 {% block experiences %}
 <header class="member-hero workspace-hero">
   <div>
     <p class="member-kicker">تجربه‌نگاری هیئت</p>
-    <h1>ثبت تجربهٔ جدید</h1>
-    <p class="member-hero-copy">موضوع و زیرگروه را انتخاب کنید. تاریخ ثبت خودکار ذخیره می‌شود.</p>
+    <h1>{% if experience %}ویرایش تجربه{% else %}ثبت تجربهٔ جدید{% endif %}</h1>
+    <p class="member-hero-copy">عنوان و توضیحات را بنویسید. تاریخ رخداد شمسی است و تاریخ ثبت خودکار ذخیره می‌شود.</p>
   </div>
 </header>
-<form class="member-glass workspace-panel workspace-form" method="post">
+<form class="member-glass workspace-panel workspace-form experience-editor" method="post" enctype="multipart/form-data">
   {% csrf_token %}
   {{ form }}
   <div class="workspace-actions">
     <button class="member-button member-button-primary" type="submit">ذخیرهٔ تجربه</button>
-    <a class="member-button workspace-neutral" href="{% url 'experience_writing:index' %}">انصراف</a>
+    <a class="member-button workspace-neutral" href="{% if experience %}{% url 'experience_writing:detail' experience.pk %}{% else %}{% url 'experience_writing:index' %}{% endif %}">انصراف</a>
   </div>
 </form>
 {% endblock %}

@@ -1,6 +1,6 @@
 
 {% extends "site_ui/base.html" %}
-{% load static %}
+{% load static richtext %}
 
 {% block title %}
 {{ donation_settings.title|default:"کمک مالی به هیئت" }}
@@ -25,7 +25,7 @@
             </h1>
 
             {% if donation_settings.description %}
-                <p>{{ donation_settings.description }}</p>
+                <div>{{ donation_settings.description|rich_html }}</div>
             {% else %}
                 <p>
                     با کمک‌های ارزشمند شما، زمینه برگزاری بهتر برنامه‌ها

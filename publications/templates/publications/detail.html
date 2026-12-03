@@ -1,12 +1,19 @@
-{% extends "site_ui/base.html" %}
+{% extends "publications/base.html" %}
+{% load richtext %}
 {% block title %}{{ item.title }} | {{ label }}{% endblock %}
-{% block content %}
-<main class="account-panel unit-page">
-  <article>
-    <h1>{{ item.title }}</h1>
-    <p>{{ item.summary }}</p>
-    {{ item.description|linebreaks }}
-    {% if item.units.all %}<p>واحدهای مرتبط: {{ item.units.all|join:"، " }}</p>{% endif %}
-  </article>
-</main>
+{% block magazine %}
+<header class="mag-hero">
+  <p class="mag-kicker">{% if item.number %}شمارهٔ {{ item.number }}{% endif %} {% if item.edition %}· {{ item.edition }}{% endif %}</p>
+  <h1>{{ item.title }}</h1><p>{{ item.summary }}</p>
+  <p>انتشار: <time datetime="{{ item.published_at|date:'c' }}"><bdi>{{ shamsi_date }}</bdi></time></p>
+  {% if item.pdf %}<a class="mag-button" href="{% url 'publications:pdf' item.pk %}">دریافت نسخهٔ PDF</a>{% endif %}
+</header>
+<section class="mag-panel mag-prose"><h2>سرمقاله</h2>{{ item.description|rich_html }}</section>
+<section class="mag-panel"><h2>فهرست مطالب</h2>
+  {% regroup articles by category as groups %}
+  {% for group in groups %}
+    <h3>{{ group.grouper }}</h3><ol class="mag-toc">{% for entry in group.list %}<li><a href="{{ entry.get_absolute_url }}{{ scope.query }}">{{ entry.title }}</a>{% if entry.author %} · {{ entry.author }}{% endif %}</li>{% endfor %}</ol>
+  {% empty %}<p>برای این شماره هنوز مقالهٔ وب منتشر نشده است.</p>{% endfor %}
+</section>
+{% if item.units.all %}<p>واحدهای مرتبط: {{ item.units.all|join:"، " }}</p>{% endif %}
 {% endblock %}

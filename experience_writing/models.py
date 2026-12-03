@@ -1,5 +1,10 @@
 from django.conf import settings
+from django.core.validators import FileExtensionValidator, URLValidator
 from django.db import models
+from site_ui.richtext import RichTextField
+
+from .media import (IMAGE_TYPES, PrivateExperienceStorage, private_upload_name, validate_photo_size,
+                    validate_video)
 
 
 class Scope(models.Model):
@@ -31,6 +36,7 @@ class Subgroup(models.Model):
 class ExperienceAccess(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, models.CASCADE, related_name='experience_access')
     enabled = models.BooleanField('دسترسی تجربه‌نگاری فعال باشد', default=False)
+    can_write = models.BooleanField('اجازهٔ ثبت و ویرایش تجربه', default=True)
     scopes = models.ManyToManyField(Scope, blank=True, verbose_name='حوزه‌های مجاز')
 
     class Meta:
@@ -40,8 +46,18 @@ class ExperienceAccess(models.Model):
 
 class Experience(models.Model):
     subgroup = models.ForeignKey(Subgroup, models.PROTECT, related_name='experiences', verbose_name='زیرگروه')
-    title = models.CharField('عنوان یا توضیح کوتاه', max_length=200)
-    body = models.TextField('متن اصلی تجربه')
+    title = models.CharField('عنوان تجربه', max_length=200)
+    body = RichTextField('توضیحات تجربه')
+    happened_on = models.DateField('تاریخ رخداد', blank=True, null=True)
+    photo = models.ImageField('تصویر', blank=True, storage=PrivateExperienceStorage(),
+                              upload_to=private_upload_name, validators=[
+                                  FileExtensionValidator([suffix[1:] for suffix in IMAGE_TYPES]),
+                                  validate_photo_size,
+                              ])
+    video = models.FileField('فایل ویدیو', blank=True, storage=PrivateExperienceStorage(),
+                             upload_to=private_upload_name, validators=[validate_video])
+    video_url = models.URLField('لینک ویدیو', max_length=1000, blank=True,
+                                validators=[URLValidator(schemes=['https', 'http'])])
     recorded_at = models.DateTimeField('تاریخ ثبت', auto_now_add=True)
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL, models.SET_NULL, null=True, related_name='written_experiences', verbose_name='نویسنده',

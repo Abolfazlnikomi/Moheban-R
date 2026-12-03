@@ -14,12 +14,12 @@
     --gold-2: #d5b46f;
     --gold-light: #e9d7a9;
 
-    --ivory: #f8f4e9;
-    --paper: #fffdf6;
-    --cream: #eee5d1;
+    --ivory: #e8dbc0;
+    --paper: #f7edda;
+    --cream: #ddcfaf;
 
     --ink: #183b30;
-    --muted: #7b8377;
+    --muted: #56644e;
 
     --line: rgba(184, 139, 67, .25);
     --shadow: 0 12px 35px rgba(25, 48, 37, .09);
@@ -72,6 +72,11 @@ body.mohban-site a {
     -webkit-tap-highlight-color: transparent;
 }
 
+.site-main { min-width: 0; }
+.mohban-site :focus-visible { outline: 2px solid #96703a; outline-offset: 3px; }
+
+.mohban-site a { overflow-wrap: anywhere; }
+
 button,
 input,
 select {
@@ -117,33 +122,6 @@ select {
 
     text-decoration: none;
     color: var(--emerald);
-}
-
-.site-brand-icon {
-    width: 49px;
-    height: 49px;
-
-    display: grid;
-    place-items: center;
-
-    color: var(--gold-light);
-    border: 1px solid var(--gold);
-    border-radius: 50%;
-
-    background: radial-gradient(
-        circle,
-        #285c46,
-        var(--emerald) 75%
-    );
-
-    box-shadow:
-        inset 0 0 0 4px rgba(213, 180, 111, .10),
-        0 5px 12px rgba(18, 61, 48, .12);
-}
-
-.site-brand-icon svg {
-    width: 32px;
-    height: 32px;
 }
 
 .brand-content {

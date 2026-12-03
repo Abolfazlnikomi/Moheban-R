@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from site_ui.richtext import RichTextField
 
 
 class UnitType(models.Model):
@@ -23,7 +24,7 @@ class Unit(models.Model):
         BROTHERS = 'brothers', 'برادران'
 
     name = models.CharField('نام واحد', max_length=150)
-    description = models.TextField('توضیحات', blank=True)
+    description = RichTextField('توضیحات', blank=True)
     unit_type = models.ForeignKey(UnitType, models.PROTECT, verbose_name='نوع واحد')
     parent = models.ForeignKey('self', models.PROTECT, null=True, blank=True, related_name='children',
                                verbose_name='واحد والد')
@@ -66,7 +67,7 @@ def discoverable(queryset):
 class EditorialContent(UnitContent):
     title = models.CharField('عنوان', max_length=200)
     summary = models.TextField('خلاصه', max_length=600, blank=True)
-    description = models.TextField('متن')
+    description = RichTextField('متن')
     published = models.BooleanField('منتشرشده', default=False)
     published_at = models.DateTimeField('زمان انتشار', default=timezone.now)
 

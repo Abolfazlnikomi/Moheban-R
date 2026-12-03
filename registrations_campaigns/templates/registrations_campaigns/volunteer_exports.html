@@ -1,0 +1,23 @@
+{% if export_url %}
+<div class="volunteer-export-actions">
+  <form action="{{ export_url }}" method="post">
+    {% csrf_token %}
+    <button type="submit" name="mode" value="all">خروجی اکسل همهٔ درخواست‌ها</button>
+  </form>
+  {% if export_options %}
+    <form action="{{ export_url }}" method="post">
+      {% csrf_token %}
+      <label for="volunteer-export-option">توانمندی یا گزینهٔ انتخاب‌شده</label>
+      <select id="volunteer-export-option" name="option" required>
+        <option value="">انتخاب کنید</option>
+        {% for label, options in export_options %}
+          <optgroup label="{{ label }}">
+            {% for value, option in options %}<option value="{{ value }}">{{ option }}</option>{% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+      <button type="submit" name="mode" value="option">خروجی اکسل این گزینه</button>
+    </form>
+  {% endif %}
+</div>
+{% endif %}

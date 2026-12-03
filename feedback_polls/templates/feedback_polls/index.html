@@ -1,7 +1,8 @@
-{% extends "site_ui/base.html" %}
+{% extends "feedback_polls/base.html" %}
+{% load richtext %}
 {% block title %}نظرات و نظرسنجی | محبان{% endblock %}
 {% block content %}
-<div class="account-panel unit-page">
+<div class="account-panel unit-page feedback-page">
   <h1>نظرات و نظرسنجی</h1>
   <p>نظر، انتقاد یا پیشنهادتان را با هیئت در میان بگذارید. بازخوردهای تأییدشده برای همه قابل مشاهده‌اند.</p>
   <p><a href="{% url 'feedback_polls:submit' %}">ثبت بازخورد</a></p>
@@ -41,7 +42,7 @@
       <article>
         <h3>{{ entry.title }}</h3>
         <p>{{ entry.get_kind_display }} · {{ entry.category }} · <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"Y/m/d" }}</time></p>
-        {{ entry.body|linebreaks }}
+        {{ entry.body|rich_html }}
       </article>
     {% empty %}
       <p>بازخوردی در این دسته منتشر نشده است.</p>

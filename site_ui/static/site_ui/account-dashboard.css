@@ -1,16 +1,16 @@
 .member-dashboard {
-    --member-ink: #102f36;
-    --member-muted: #456168;
-    --member-accent: #205453;
-    --member-line: #c6d9d6;
+    --member-ink: #203a2b;
+    --member-muted: #4e604d;
+    --member-accent: #315e46;
+    --member-line: #c5b795;
     --member-radius: 1.45rem;
     min-height: calc(100vh - 5.4rem);
     padding: clamp(1rem, 4vw, 3.3rem) 0 clamp(2.5rem, 7vw, 6rem);
     color: var(--member-ink);
     background:
-        radial-gradient(ellipse at 10% 14rem, #bedce2 0, transparent 35rem),
+        radial-gradient(ellipse at 10% 14rem, #c7d6b8 0, transparent 35rem),
         radial-gradient(ellipse at 92% 24rem, #e7d6b0 0, transparent 29rem),
-        linear-gradient(150deg, #ebf3f1, #edf3f5 65%, #faf8f1);
+        linear-gradient(150deg, #e8dbc0, #f0e5cf 65%, #e4d4b5);
     line-height: 1.75;
     overflow-wrap: anywhere;
 }
@@ -31,9 +31,9 @@
     border-radius: var(--member-radius);
     color: #f4fbfa;
     background:
-        radial-gradient(ellipse at 2% 0%, #587e81, transparent 48%),
-        radial-gradient(ellipse at 75% 150%, #326064, transparent 62%),
-        #102e37;
+        radial-gradient(ellipse at 2% 0%, #537257, transparent 48%),
+        radial-gradient(ellipse at 75% 150%, #335d42, transparent 62%),
+        #1a392a;
     box-shadow: 0 1rem 2.5rem #17354026, inset 0 1px #ffffff26;
 }
 .member-dashboard .member-kicker {

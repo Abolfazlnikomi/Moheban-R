@@ -20,9 +20,15 @@ from django.views.decorators.http import require_http_methods, require_safe
 from feedback_polls.forms import ModerationFilter
 from feedback_polls.models import Feedback
 from night_gatherings.models import Gathering, GatheringNotice, ReportAsset
-from registrations_campaigns.exports import campaign_export, volunteer_export
+from publications.models import MagazineProfile, Publication
+from site_ui.richtext import RichTextField
+from registrations_campaigns.exports import (campaign_export, display_volunteer_answer, filter_volunteer_option,
+                                             volunteer_export, volunteer_export_options)
+from registrations_campaigns.forms import VolunteerQuestionSet
+from registrations_campaigns.jalali import jalali_display
 from registrations_campaigns.models import Campaign, CampaignEntry, VolunteerApplication, VolunteerSettings
 from reports_media.models import MediaFile, MediaPost
+from site_info.models import FooterSettings
 
 from MohebanAE.admin_access import permission_label
 from MohebanAE.admin_roles import FULL_ADMIN_GROUP
@@ -36,6 +42,8 @@ FILE_ROUTES = {
     (GatheringNotice, 'poster'): 'night_gatherings:notice_poster',
     (ReportAsset, 'file'): 'night_gatherings:asset',
     (Campaign, 'banner'): 'registrations_campaigns:campaign_banner',
+    (Publication, 'pdf'): 'publications:pdf',
+    (FooterSettings, 'logo'): 'site_logo',
 }
 
 
@@ -115,13 +123,18 @@ def context_for(request, resource, parent, obj=None):
 def display_field(obj, name):
     field = obj._meta.get_field(name)
     value = getattr(obj, name)
-    data = {'label': field.verbose_name, 'value': value}
+    data = {'label': field.verbose_name, 'value': value, 'rich': isinstance(field, RichTextField)}
     if name == 'answers' and isinstance(obj, CampaignEntry):
         data.update(answers=value, value=None)
+    elif name == 'answers' and isinstance(obj, VolunteerApplication):
+        data.update(answers=[{**answer, 'value': display_volunteer_answer(answer['value'])} for answer in value],
+                    value=None)
+    elif name == 'birth_date' and isinstance(obj, VolunteerApplication):
+        data['value'] = jalali_display(value)
     elif isinstance(field, models.FileField):
         route = FILE_ROUTES.get((type(obj), name))
         data.update(value=value.name.rsplit('/', 1)[-1] if value else None,
-                    url=reverse(route, args=[obj.pk]) if value and route else '')
+                    url=reverse(route, args=[] if route == 'site_logo' else [obj.pk]) if value and route else '')
     elif field.choices:
         data['value'] = getattr(obj, f'get_{name}_display')()
     elif field.many_to_many:
@@ -214,7 +227,11 @@ def resource_list(request, resource, parent_pk=None):
     if filters is not None:
         entries = filters.apply(entries).select_related('category')
     page = Paginator(entries, 25).get_page(request.GET.get('page'))
-    return render(request, 'workspace/list.html', {
+    volunteer_resource = resource.model in (VolunteerApplication, VolunteerSettings)
+    can_export = resource.model is VolunteerApplication and resource.policy.has_export_permission(request)
+    page_query = request.GET.copy()
+    page_query.pop('page', None)
+    return render(request, 'workspace/volunteer_list.html' if volunteer_resource else 'workspace/list.html', {
         **context_for(request, resource, parent), 'page': page, 'query': request.GET.get('q', '')[:120],
         'search_filters': filters,
         'columns': [resource.model._meta.get_field(name).verbose_name for name in resource.columns],
@@ -225,8 +242,10 @@ def resource_list(request, resource, parent_pk=None):
         'add_url': resource.url('add', parent=parent) if resource.allows(request, 'add') and (
             parent is None or BY_MODEL[resource.parent].allows(request, 'change', parent)
         ) else '',
-        'export_url': resource.url('export') if resource.model is VolunteerApplication
-        and resource.policy.has_export_permission(request) else '',
+        'export_url': resource.url('export') if can_export else '',
+        'export_options': volunteer_export_options(resource.queryset(request)) if can_export else [],
+        'page_query': page_query.urlencode(),
+        'is_application_list': resource.model is VolunteerApplication,
     })
 
 
@@ -239,6 +258,13 @@ def resource_detail(request, resource, pk, parent_pk=None):
     parent_editable = parent is None or BY_MODEL[resource.parent].allows(request, 'change', parent)
     can_edit = parent_editable and resource.allows(request, 'change', obj)
     can_delete = parent_editable and resource.allows(request, 'delete', obj)
+    if resource.model is VolunteerSettings:
+        return render(request, 'workspace/volunteer_builder.html', {
+            **context_for(request, resource, parent, obj),
+            'config': obj,
+            'questions': obj.questions.all(),
+            'change_url': resource.url('change', obj=obj) if can_edit else '',
+        })
     return render(request, 'workspace/detail.html', {
         **context_for(request, resource, parent, obj), 'object': obj,
         'fields': [display_field(obj, field) for field in resource.fields],
@@ -266,21 +292,36 @@ def resource_form(request, resource, pk=None, parent_pk=None):
         if resource.model is CampaignEntry:
             return redirect(resource.url('detail', obj=obj))
     form = build_form(request, resource, obj, parent)
-    if request.method == 'POST' and form.is_valid():
+    bound = request.method == 'POST'
+    questions = VolunteerQuestionSet(request.POST if bound else None, instance=form.instance) if (
+        resource.model is VolunteerSettings
+    ) else None
+    if bound and form.is_valid() and (questions is None or questions.is_valid()):
         instance = form.save(commit=False)
-        if resource.model is VolunteerSettings and obj is None:
+        if resource.model in (VolunteerSettings, MagazineProfile) and obj is None:
             instance.save(force_insert=True)
         elif resource.policy is not None:
             resource.policy.save_model(request, instance, form, change=obj is not None)
         else:
             instance.save()
         form.save_m2m()
+        if questions is not None:
+            questions.instance = instance
+            questions.save()
         messages.success(request, 'تغییرات ذخیره شد.')
+        if questions is not None:
+            return redirect(resource.url('change', obj=instance))
         if resource.allows(request, 'view', instance):
             return redirect(resource.url('detail', obj=instance, parent=parent))
         return list_or_index(request, resource, parent)
-    return render(request, 'workspace/form.html', {
+    template = 'workspace/form.html'
+    if questions is not None:
+        template = 'workspace/volunteer_builder.html'
+    elif resource.model is VolunteerApplication:
+        template = 'workspace/volunteer_status.html'
+    return render(request, template, {
         **context_for(request, resource, parent, obj), 'object': obj, 'form': form, 'editing': pk is not None,
+        'question_set': questions,
     })
 
 
@@ -346,9 +387,15 @@ def export_campaign(request, pk):
 def export_volunteers(request):
     resource = BY_MODEL[VolunteerApplication]
     require_access(resource.policy.has_export_permission(request))
+    queryset = resource.queryset(request)
+    mode = request.POST.get('mode')
+    if mode == 'all':
+        return volunteer_export(queryset)
+    if mode == 'option':
+        return volunteer_export(filter_volunteer_option(queryset, request.POST.get('option', '')))
     selected = [int(value) for value in request.POST.getlist('selected')[:25]
                 if value.isascii() and value.isdigit() and len(value) <= 18]
     if not selected:
         messages.error(request, 'برای دریافت خروجی دست‌کم یک درخواست را انتخاب کنید.')
         return redirect(resource.url('changelist'))
-    return volunteer_export(resource.queryset(request).filter(pk__in=selected))
+    return volunteer_export(queryset.filter(pk__in=selected))

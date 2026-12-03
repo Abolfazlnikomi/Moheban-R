@@ -1,0 +1,17 @@
+{% extends "publications/base.html" %}
+{% block title %}مقالات | {{ label }}{% endblock %}
+{% block magazine %}
+<header class="mag-hero"><p class="mag-kicker">{{ label }}</p><h1>مقالات نشریه</h1></header>
+<form method="get" class="mag-panel mag-actions">
+  {% include "site_ui/unit_select.html" %}
+  <label>جست‌وجوی مقاله <input type="search" name="q" value="{{ query }}" maxlength="150"></label>
+  <label>برچسب <select name="tag"><option value="">همهٔ موضوع‌ها</option>{% for entry in tags %}<option value="{{ entry.name }}"{% if entry.name == tag %} selected{% endif %}>{{ entry.name }}</option>{% endfor %}</select></label>
+  <button type="submit">جست‌وجو</button>
+</form>
+<div class="mag-grid">
+  {% for item in page %}
+    <article class="mag-panel"><p class="mag-kicker">{{ item.category }} · {{ item.issue.title }}</p><h2><a href="{{ item.get_absolute_url }}{{ scope.query }}">{{ item.title }}</a></h2><p>{{ item.summary }}</p>{% if item.author %}<small>{{ item.author }}</small>{% endif %}</article>
+  {% empty %}<p>مقاله‌ای پیدا نشد.</p>{% endfor %}
+</div>
+{% include "publications/pagination.html" %}
+{% endblock %}

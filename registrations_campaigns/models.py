@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from dorm_heiat.models import UnitContent
+from site_ui.richtext import RichTextField
 
 
 def banner_path(instance, filename):
@@ -23,13 +24,10 @@ def banner_size(file):
 class VolunteerSettings(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     enabled = models.BooleanField('فرم فعال است', default=False)
-    require_birth_date = models.BooleanField('تاریخ تولد اجباری است', default=True)
-    require_skills = models.BooleanField('مهارت‌ها یا سوابق اجباری است', default=False)
-    require_availability = models.BooleanField('روزها یا شیفت‌ها اجباری است', default=False)
 
     class Meta:
-        verbose_name = 'تنظیمات فرم خادمی'
-        verbose_name_plural = 'تنظیمات فرم خادمی'
+        verbose_name = 'فرم خادمی'
+        verbose_name_plural = 'فرم‌ساز خادمی'
         constraints = [models.CheckConstraint(condition=Q(id=1), name='volunteer_settings_singleton')]
 
     def __str__(self):
@@ -49,6 +47,44 @@ class VolunteerSection(models.Model):
         return self.name
 
 
+class VolunteerField(models.Model):
+    class Kind(models.TextChoices):
+        TEXT = 'text', 'متن کوتاه'
+        LONG_TEXT = 'long_text', 'متن بلند'
+        SINGLE = 'single', 'انتخاب یک گزینه'
+        MULTIPLE = 'multiple', 'انتخاب چند گزینه'
+        DATE = 'date', 'تاریخ شمسی'
+
+    CHOICE_KINDS = (Kind.SINGLE, Kind.MULTIPLE)
+    form = models.ForeignKey(VolunteerSettings, models.CASCADE, related_name='questions')
+    key = models.CharField(max_length=24, null=True, unique=True, editable=False)
+    label = models.CharField('عنوان سؤال', max_length=120)
+    kind = models.CharField('نوع پاسخ', max_length=12, choices=Kind.choices, default=Kind.TEXT)
+    options = models.TextField('گزینه‌ها', max_length=4000, blank=True,
+                               help_text='برای سؤال انتخابی، هر گزینه را در یک سطر بنویسید؛ مثلاً تدوین.')
+    required = models.BooleanField('الزامی', default=False)
+    active = models.BooleanField('نمایش در فرم', default=True)
+    order = models.PositiveSmallIntegerField('ترتیب', default=100)
+
+    class Meta:
+        ordering = ['order', 'pk']
+        verbose_name = 'سؤال فرم خادمی'
+        verbose_name_plural = 'سؤال‌های فرم خادمی'
+
+    def __str__(self):
+        return self.label
+
+    def option_values(self):
+        return list(dict.fromkeys(line.strip() for line in self.options.splitlines() if line.strip()))
+
+    def clean(self):
+        super().clean()
+        if self.kind in self.CHOICE_KINDS:
+            values = self.option_values()
+            if (self.active and not values) or any(len(value) > 120 for value in values):
+                raise ValidationError({'options': 'دست‌کم یک گزینه بنویسید؛ هر گزینه حداکثر ۱۲۰ نویسه.'})
+
+
 class VolunteerApplication(models.Model):
     class Status(models.TextChoices):
         PENDING = 'pending', 'در انتظار بررسی'
@@ -61,8 +97,9 @@ class VolunteerApplication(models.Model):
     national_id = models.CharField('کد ملی', max_length=10)
     birth_date = models.DateField('تاریخ تولد', blank=True, null=True)
     skills = models.TextField('مهارت‌ها یا سوابق مرتبط', max_length=2000, blank=True)
-    section = models.ForeignKey(VolunteerSection, models.PROTECT, verbose_name='بخش موردعلاقه')
-    availability = models.TextField('روزها یا شیفت‌های پیشنهادی', max_length=1000, blank=True)
+    section = models.ForeignKey(VolunteerSection, models.PROTECT, verbose_name='بخش موردعلاقه', null=True, blank=True)
+    availability = models.TextField('شیفت‌های ثبت‌شده در فرم قدیمی', max_length=1000, blank=True)
+    answers = models.JSONField('پاسخ‌های فرم', default=list, editable=False)
     status = models.CharField('وضعیت', max_length=12, choices=Status.choices, default=Status.PENDING)
     created_at = models.DateTimeField('زمان ثبت', auto_now_add=True)
 
@@ -73,7 +110,17 @@ class VolunteerApplication(models.Model):
         permissions = [('export_volunteerapplication', 'Can export volunteer applications')]
 
     def __str__(self):
-        return f'{self.first_name} {self.last_name}'
+        return f'{self.first_name} {self.last_name}'.strip() or self.phone or f'درخواست {self.pk}'
+
+
+class VolunteerSelection(models.Model):
+    application = models.ForeignKey(VolunteerApplication, models.CASCADE, related_name='selections')
+    field = models.ForeignKey(VolunteerField, models.PROTECT)
+    value = models.CharField(max_length=120)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['field', 'value', 'application'],
+                                               name='volunteer_unique_selection')]
 
 
 class Campaign(UnitContent):
@@ -87,7 +134,7 @@ class Campaign(UnitContent):
         INSTRUCTIONS = 'instructions', 'راهنمای مشارکت بدون فرم'
 
     title = models.CharField('عنوان', max_length=180)
-    description = models.TextField('توضیحات')
+    description = RichTextField('توضیحات')
     banner = models.ImageField(
         'بنر', upload_to=banner_path, blank=True,
         validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp']), banner_size],
@@ -98,7 +145,7 @@ class Campaign(UnitContent):
     status = models.CharField('وضعیت', max_length=12, choices=Status.choices, default=Status.INACTIVE)
     participation = models.CharField('شیوهٔ مشارکت', max_length=12, choices=Participation.choices,
                                      default=Participation.FORM)
-    instructions = models.TextField('راهنمای مشارکت', blank=True)
+    instructions = RichTextField('راهنمای مشارکت', blank=True)
 
     class Meta:
         ordering = ['-starts_on', '-pk']

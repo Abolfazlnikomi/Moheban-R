@@ -1,17 +1,37 @@
 {% extends "experience_writing/base.html" %}
+{% load richtext %}
 {% block experiences %}
 <header class="member-hero workspace-hero">
   <div>
     <p class="member-kicker">{{ experience.subgroup }}</p>
     <h1>{{ experience.title }}</h1>
     <p class="member-hero-copy">
-      <time datetime="{{ experience.recorded_at|date:'c' }}">{{ experience.recorded_at|date:"Y/m/d، H:i" }}</time>
+      {% if happened_shamsi %}تاریخ رخداد: <time datetime="{{ experience.happened_on|date:'Y-m-d' }}"><bdi>{{ happened_shamsi }}</bdi></time> · {% endif %}
+      تاریخ ثبت: <time datetime="{{ experience.recorded_at|date:'c' }}"><bdi>{{ recorded_shamsi }}</bdi></time>
       {% if experience.author %} · <bdi>{{ experience.author.get_full_name|default:experience.author.get_username }}</bdi>{% endif %}
     </p>
   </div>
+  {% if can_edit %}<a class="member-button member-button-glass" href="{% url 'experience_writing:edit' experience.pk %}">ویرایش تجربه</a>{% endif %}
 </header>
 <article class="member-glass workspace-panel">
-  <h2>متن تجربه</h2>
-  {{ experience.body|linebreaks }}
+  <h2>توضیحات تجربه</h2>
+  {{ experience.body|rich_html }}
 </article>
+{% if experience.photo or experience.video or experience.video_url %}
+<section class="member-glass workspace-panel experience-attachments">
+  <h2>تصویر و ویدیو</h2>
+  {% if experience.photo %}
+    <img src="{% url 'experience_writing:photo' experience.pk %}" alt="تصویر پیوست تجربهٔ {{ experience.title }}" loading="lazy">
+  {% endif %}
+  {% if experience.video %}
+    <video controls playsinline preload="metadata" aria-label="ویدیوی تجربهٔ {{ experience.title }}" src="{% url 'experience_writing:video' experience.pk %}">
+      مرورگر شما پخش ویدیو را پشتیبانی نمی‌کند.
+    </video>
+    <a href="{% url 'experience_writing:video' experience.pk %}">باز کردن فایل ویدیو</a>
+  {% endif %}
+  {% if experience.video_url %}
+    <div><a class="member-button workspace-neutral" href="{{ experience.video_url }}" target="_blank" rel="noopener noreferrer">مشاهدهٔ لینک ویدیو (سایت دیگر)</a></div>
+  {% endif %}
+</section>
+{% endif %}
 {% endblock %}

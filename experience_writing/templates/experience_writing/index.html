@@ -1,4 +1,5 @@
 {% extends "experience_writing/base.html" %}
+{% load richtext %}
 {% block experiences %}
 <header class="member-hero workspace-hero">
   <div>
@@ -11,28 +12,43 @@
 {% if user.is_superuser %}
   <nav class="workspace-actions workspace-panel member-glass" aria-label="مدیریت تجربه‌نگاری">
     <a class="member-button workspace-neutral" href="{% url 'admin:experience_writing_scope_changelist' %}">مدیریت حوزه‌ها و زیرگروه‌ها</a>
-    <a class="member-button workspace-neutral" href="{% url 'admin:auth_user_changelist' %}">تنظیم دسترسی کاربران</a>
+    <a class="member-button workspace-neutral" href="{% url 'experience_writing:access_list' %}">مدیریت دسترسی کاربران</a>
   </nav>
 {% endif %}
 <section class="workspace-subsections" aria-labelledby="experience-list-heading">
   <h2 id="experience-list-heading">تجربه‌های ثبت‌شده</h2>
   {% if not scopes %}
     <div class="member-glass workspace-panel">هنوز حوزه‌ای برای این حساب تعریف نشده است.</div>
-  {% elif not can_record %}
+  {% elif not has_subgroups %}
     <div class="member-glass workspace-panel">برای حوزه‌های مجاز شما هنوز زیرگروهی تعریف نشده است.</div>
+  {% endif %}
+  {% if has_subgroups %}
+    <form method="get" class="member-glass workspace-panel workspace-form experience-search">
+      {{ search }}
+      <div class="workspace-actions">
+        <button class="member-button member-button-primary" type="submit">جست‌وجو</button>
+        {% if filtered %}<a class="member-button workspace-neutral" href="{% url 'experience_writing:index' %}">پاک کردن فیلتر</a>{% endif %}
+      </div>
+    </form>
   {% endif %}
   {% if page.object_list %}
     <div class="workspace-tile-grid">
       {% for item in page %}
         <a class="member-glass workspace-tile" href="{% url 'experience_writing:detail' item.pk %}">
           <span class="member-icon"><svg class="portal-icon" aria-hidden="true"><use href="#portal-book"/></svg></span>
-          <span class="workspace-tile-copy"><strong>{{ item.title }}</strong><small>{{ item.subgroup }}</small></span>
+          <span class="workspace-tile-copy">
+            <strong>{{ item.title }}</strong><small>{{ item.subgroup }} · <bdi>{{ item.display_date }}</bdi></small>
+            <small>{{ item.body|rich_plain|truncatechars:105 }}</small>
+            {% if item.photo or item.video or item.video_url %}<small>دارای پیوست رسانه‌ای</small>{% endif %}
+          </span>
           <svg class="portal-icon workspace-tile-arrow" aria-hidden="true"><use href="#portal-arrow"/></svg>
         </a>
       {% endfor %}
     </div>
-  {% elif can_record %}
-    <div class="member-glass workspace-panel">هنوز تجربه‌ای در حوزه‌های شما ثبت نشده است.</div>
+  {% elif has_subgroups %}
+    <div class="member-glass workspace-panel">
+      {% if filtered %}تجربه‌ای مطابق جست‌وجوی شما پیدا نشد.{% else %}هنوز تجربه‌ای در حوزه‌های شما ثبت نشده است.{% endif %}
+    </div>
   {% endif %}
   {% if page.has_other_pages %}
     <nav class="workspace-pagination" aria-label="صفحه‌بندی">
