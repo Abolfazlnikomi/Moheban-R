@@ -1,17 +1,18 @@
 /* --- ناوبری و بخش بالای اطلاعیه --- */
 .announcement-detail nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.75rem;
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--line);
 }
 
 .announcement-detail nav a {
     display: inline-block;
     padding: 0.4rem 0.9rem;
-    background: #f1f5f9;
-    color: #081f2b;
+    background: var(--paper);
+    color: var(--ink);
     text-decoration: none;
     border-radius: 0.5rem;
     font-size: 0.9rem;
@@ -20,21 +21,22 @@
 }
 
 .announcement-detail nav a:hover {
-    background: #081f2b;
-    color: #ffffff;
+    background: var(--emerald);
+    color: var(--paper);
 }
 
 /* --- بدنه اصلی کارت اطلاعیه --- */
 .announcement-detail article {
-    background: #f8eed9;
+    background: var(--paper);
     border-radius: 1rem;
-    padding: 2rem;
-    border: 1px solid #e2e8f0;
+    padding: clamp(.9rem, 4vw, 2rem);
+    border: 1px solid var(--line);
     box-shadow: 0 4px 15px rgba(8, 31, 43, 0.05);
 }
 
 .announcement-detail h1 {
-    color: #081f2b;
+    color: var(--ink);
+    overflow-wrap: anywhere;
     font-size: 1.75rem;
     margin-top: 0;
     margin-bottom: 0.75rem;
@@ -45,21 +47,21 @@
 .announcement-detail time {
     display: inline-block;
     font-size: 0.85rem;
-    color: #64748b;
-    background: #f8fafc;
+    color: var(--muted);
+    background: var(--ivory);
     padding: 0.2rem 0.6rem;
     border-radius: 0.35rem;
-    border: 1px solid #edf2f7;
+    border: 1px solid var(--line);
     margin-bottom: 1.5rem;
 }
 
 /* --- خلاصه اطلاعیه --- */
 .announcement-summary {
-    background: #f0f7f4;
-    border-right: 4px solid #10b981;
+    background: var(--ivory);
+    border-inline-start: 4px solid var(--gold);
     padding: 1rem 1.25rem;
     border-radius: 0.5rem;
-    color: #064e3b;
+    color: var(--ink);
     font-size: 1.05rem;
     line-height: 1.7;
     margin-bottom: 1.5rem;
@@ -68,7 +70,8 @@
 
 /* --- متن اصلی اطلاعیه --- */
 .announcement-body {
-    color: #334155;
+    color: var(--ink);
+    overflow-wrap: anywhere;
     font-size: 1.05rem;
     line-height: 1.9;
     margin-bottom: 2rem;

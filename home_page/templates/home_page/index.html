@@ -29,9 +29,11 @@
                 <a class="landing-button landing-button-primary" href="#about">
                     آشنایی با محبان <span aria-hidden="true">↓</span>
                 </a>
+                {% if features.gatherings %}
                 <a class="landing-button landing-button-glass" href="{% url 'night_gatherings:list' %}{{ scope.query }}">
                     برنامهٔ جلسات <span aria-hidden="true">←</span>
                 </a>
+                {% endif %}
             </div>
         </div>
     </section>
@@ -48,7 +50,9 @@
             </a>
         </div>
     </section>
+    {% if features.donations %}
     {% include "home_page/donation_card.html" %}
+    {% endif %}
     <div class="landing-updates">
         <section class="landing-wrap landing-section" id="content" aria-labelledby="content-title">
             <div class="landing-section-heading">
@@ -97,6 +101,7 @@
                 {% endfor %}
             </div>
 
+            {% if features.gatherings %}
             <section class="landing-gatherings landing-reveal" aria-labelledby="gatherings-title">
                 <div class="landing-gatherings-heading">
                     <p class="landing-kicker">قرارهای هیئت</p>
@@ -151,9 +156,11 @@
                     </div>
                 </div>
             </section>
+            {% endif %}
         </section>
     </div>
 
+    {% if features.volunteers %}
     <section class="landing-wrap landing-service landing-reveal" aria-labelledby="service-title">
         <div class="landing-service-copy">
             <p class="landing-kicker">خادمی در هیئت</p>
@@ -164,5 +171,6 @@
             ثبت‌نام خُدام <span aria-hidden="true">←</span>
         </a>
     </section>
+    {% endif %}
 </div>
 {% endblock %}

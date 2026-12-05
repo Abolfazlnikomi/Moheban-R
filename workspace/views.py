@@ -17,8 +17,7 @@ from django.utils.html import format_html
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
-from feedback_polls.forms import ModerationFilter
-from feedback_polls.models import Feedback
+from announcements.models import Announcement, AnnouncementAttachment
 from night_gatherings.models import Gathering, GatheringNotice, ReportAsset
 from publications.models import MagazineProfile, Publication
 from site_ui.richtext import RichTextField
@@ -36,6 +35,9 @@ from .registry import BY_MODEL, MODULES, RESOURCES, workspace_navigation
 
 
 FILE_ROUTES = {
+    (Announcement, 'cover'): 'announcements:cover',
+    (Announcement, 'video'): 'announcements:video',
+    (AnnouncementAttachment, 'file'): 'announcements:file',
     (MediaPost, 'cover'): 'reports_media:cover',
     (MediaFile, 'file'): 'reports_media:file',
     (Gathering, 'poster'): 'night_gatherings:poster',
@@ -223,9 +225,6 @@ def resource_list(request, resource, parent_pk=None):
     parent = get_parent(request, resource, parent_pk)
     require_access(resource.allows(request, 'view'))
     entries = resource.filtered(request, parent)
-    filters = ModerationFilter(request.GET) if resource.model is Feedback else None
-    if filters is not None:
-        entries = filters.apply(entries).select_related('category')
     page = Paginator(entries, 25).get_page(request.GET.get('page'))
     volunteer_resource = resource.model in (VolunteerApplication, VolunteerSettings)
     can_export = resource.model is VolunteerApplication and resource.policy.has_export_permission(request)
@@ -233,7 +232,6 @@ def resource_list(request, resource, parent_pk=None):
     page_query.pop('page', None)
     return render(request, 'workspace/volunteer_list.html' if volunteer_resource else 'workspace/list.html', {
         **context_for(request, resource, parent), 'page': page, 'query': request.GET.get('q', '')[:120],
-        'search_filters': filters,
         'columns': [resource.model._meta.get_field(name).verbose_name for name in resource.columns],
         'rows': [{
             'object': obj, 'cells': [display_field(obj, name)['value'] for name in resource.columns],

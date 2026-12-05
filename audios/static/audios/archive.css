@@ -1,0 +1,25 @@
+.audio-archive { width: min(92%, 72rem); margin: clamp(1.25rem, 4vw, 3.5rem) auto 4rem; }
+.audio-intro {
+  padding: clamp(1.35rem, 5vw, 3.2rem);
+  border: 1px solid var(--gold);
+  border-radius: 1.25rem;
+  background: linear-gradient(130deg, var(--deep), var(--emerald-2));
+  color: var(--paper);
+}
+.audio-intro h1 { margin: .25rem 0 .5rem; font-size: clamp(1.9rem, 5vw, 3rem); }
+.audio-intro p { margin: .25rem 0; }
+.audio-intro p:first-child { color: var(--gold-light); font-weight: 700; }
+.audio-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: 1.4rem; }
+.audio-filter :is(select, button) { padding: .55rem .8rem; border: 1px solid var(--gold); border-radius: .6rem; }
+.audio-filter select { background: var(--paper); color: var(--ink); }
+.audio-filter button { background: var(--emerald); color: var(--paper); cursor: pointer; }
+.audio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+.audio-card, .audio-empty { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: .9rem; padding: 1.15rem; }
+.audio-card h2 { font-size: 1.15rem; margin: .6rem 0 .25rem; overflow-wrap: anywhere; }
+.audio-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin: 0; font-size: .83rem; }
+.audio-meta span { background: var(--emerald); color: var(--paper); padding-inline: .6rem; border-radius: 1rem; }
+.audio-speaker, .audio-meta time { color: var(--muted); }
+.audio-description { white-space: pre-line; overflow-wrap: anywhere; }
+.audio-card audio { display: block; width: 100%; margin-block: 1rem .5rem; }
+.audio-link, .audio-pagination a { color: var(--emerald); font-weight: 700; text-underline-offset: .2em; }
+.audio-pagination { display: flex; justify-content: center; gap: 1rem; margin-block-start: 1.5rem; }

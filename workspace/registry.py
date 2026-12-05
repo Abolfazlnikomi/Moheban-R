@@ -5,19 +5,19 @@ from django.contrib.auth.models import Group, User
 from django.db.models import Q
 from django.urls import reverse
 from live.models import LiveStream
-from announcements.models import Announcement
+from announcements.models import Announcement, AnnouncementAttachment
 from announcements.forms import AnnouncementForm
 from dorm_heiat.admin import UnitContentForm
 from dorm_heiat.models import Unit, UnitType
 from experience_writing.access import experience_access
-from feedback_polls.models import Feedback, FeedbackCategory, Poll, PollOption
 from night_gatherings.admin import GatheringForm
 from night_gatherings.models import Gathering, GatheringNotice, GatheringReport, ReportAsset
 from publications.forms import IssueForm
 from publications.models import Article, ArticleCategory, ArticleComment, ArticleTag, MagazineProfile, Publication
 from registrations_campaigns.models import Campaign, CampaignEntry, CampaignField, VolunteerApplication, VolunteerSettings
 from reports_media.models import Category, Event, MediaFile, MediaPost, Tag
-from site_info.models import FooterSettings, SocialLink
+from site_info.features import get_features
+from site_info.models import FooterSettings, SiteFeatures, SocialLink
 
 from MohebanAE.admin_roles import is_full_admin
 
@@ -80,7 +80,9 @@ class Resource:
 EDITORIAL = ('title', 'summary', 'description', 'published', 'published_at', 'is_public', 'units')
 EDITORIAL_COLUMNS = ('published', 'published_at')
 RESOURCES = (
-    Resource(Announcement, (*EDITORIAL, 'gathering'), EDITORIAL_COLUMNS, ('title', 'description'), AnnouncementForm),
+    Resource(Announcement, AnnouncementForm.Meta.fields, EDITORIAL_COLUMNS, ('title', 'description'), AnnouncementForm),
+    Resource(AnnouncementAttachment, ('file', 'embed', 'caption', 'order'), ('caption', 'order'),
+             parent=Announcement, parent_field='announcement'),
     Resource(Publication, ('number', 'edition', *EDITORIAL, 'pdf'), ('number', *EDITORIAL_COLUMNS),
              ('title', 'description', 'edition'), IssueForm),
     Resource(MagazineProfile, ('name', 'frequency', 'publisher', 'editor', 'staff', 'about', 'email', 'contact_url')),
@@ -90,7 +92,7 @@ RESOURCES = (
     Resource(ArticleTag, ('name',), search=('name',)),
     Resource(ArticleComment, ('article', 'author', 'body', 'created_at', 'approved'), ('article', 'approved', 'created_at'),
              ('article__title', 'body')),
-    Resource(MediaPost, ('title', 'summary', 'description', 'event_date', 'published_at', 'category', 'tags',
+    Resource(MediaPost, ('title', 'summary', 'description', 'event_date', 'published_at', 'expires_at', 'category', 'tags',
                          'events', 'kind', 'status', 'show_in_archive', 'cover', 'responsible',
                          'is_public', 'units', 'created_by', 'views'), ('kind', 'status', 'event_date'),
              ('title', 'summary', 'description'), UnitContentForm),
@@ -119,11 +121,7 @@ RESOURCES = (
                     'is_superuser', 'groups', 'user_permissions'), ('email', 'is_active', 'is_staff'),
              ('username', 'first_name', 'last_name', 'email')),
     Resource(Group, ('name', 'permissions'), search=('name',)),
-    Resource(Feedback, ('title', 'body', 'category', 'kind', 'status', 'author', 'created_at'),
-             ('category', 'kind', 'status', 'created_at'), ('title', 'body', 'category__name')),
-    Resource(FeedbackCategory, ('name', 'position'), ('position',), ('name',)),
-    Resource(Poll, ('question', 'category', 'status', 'created_at'), ('category', 'status'), ('question',)),
-    Resource(PollOption, ('text', 'position'), ('position',), parent=Poll, parent_field='poll'),
+    Resource(SiteFeatures, tuple(field.name for field in SiteFeatures._meta.fields if not field.primary_key)),
     Resource(FooterSettings, ('logo', 'name', 'about', 'goals', 'activities', 'contact', 'phone', 'email', 'address',
                               'channel_url', 'instagram_url')),
     Resource(SocialLink, ('label', 'url', 'position'), ('position',), parent=FooterSettings, parent_field='footer'),
@@ -151,8 +149,7 @@ MODULES = {
     'volunteers': ('ثبت‌نام خُدام', 'heart'),
     'dorm_heiat': ('واحدها', 'layers'),
     'auth': ('کاربران و دسترسی‌ها', 'lock'),
-    'feedback_polls': ('نظرات و نظرسنجی', 'heart'),
-    'site_info': ('هویت بصری و فوتر', 'layers'),
+    'site_info': ('تنظیمات سایت', 'layers'),
     'live': ('پخش زنده', 'radio'),
 }
 
@@ -211,7 +208,10 @@ def workspace_modules(request):
 
 def workspace_navigation(request, resource=None):
     modules = workspace_modules(request)
-    context = {'management_modules': modules, 'can_use_experiences': experience_access(request) is not None}
+    context = {
+        'management_modules': modules,
+        'can_use_experiences': get_features(request).experiences and experience_access(request) is not None,
+    }
     if modules:
         user = request.user
         if user.is_superuser:

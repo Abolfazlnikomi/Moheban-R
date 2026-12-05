@@ -1,0 +1,99 @@
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="site-brand" href="{% url 'home' %}{{ nav_query }}">
+            {% include "site_info/brand_mark.html" %}
+            <span class="brand-content">
+                <strong>محبان</strong>
+                <small>هیئت اهل‌بیت</small>
+            </span>
+        </a>
+
+        <button class="mobile-menu-toggle" type="button" aria-controls="site-header-panel" aria-expanded="false">
+            <svg class="site-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h11"/>
+            </svg>
+            <svg class="site-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18"/>
+            </svg>
+            منو
+        </button>
+
+        <div class="site-header-panel" id="site-header-panel">
+            <nav class="site-nav" aria-label="ناوبری اصلی">
+                {% with match=request.resolver_match %}
+                    <a href="{% url 'home' %}{{ nav_query }}"{% if match.url_name == 'home' %} aria-current="page"{% endif %}>خانه</a>
+                    {% if features.gatherings %}
+                        <a href="{% url 'night_gatherings:list' %}{{ nav_query }}"{% if match.namespace == 'night_gatherings' %} aria-current="{% if match.url_name == 'list' %}page{% else %}location{% endif %}"{% endif %}>فعالیت‌ها</a>
+                    {% endif %}
+                    {% if features.announcements %}
+                        <a href="{% url 'announcements:list' %}{{ nav_query }}"{% if match.namespace == 'announcements' %} aria-current="{% if match.url_name == 'list' %}page{% else %}location{% endif %}"{% endif %}>اطلاعیه‌ها</a>
+                    {% endif %}
+                    {% if features.reports %}
+                        <a href="{% url 'reports_media:archive' %}{{ nav_query }}"{% if match.namespace == 'reports_media' %} aria-current="{% if match.url_name == 'archive' %}page{% else %}location{% endif %}"{% endif %}>گزارش‌ها</a>
+                    {% endif %}
+                    {% if features.publications %}
+                        <a href="{% url 'publications:list' %}{{ nav_query }}"{% if match.namespace == 'publications' %} aria-current="{% if match.url_name == 'list' %}page{% else %}location{% endif %}"{% endif %}>نشریات</a>
+                    {% endif %}
+                    {% if features.audios or features.campaigns or menu_scope.options %}
+                        <details class="site-menu">
+                            <summary{% if match.namespace == 'audios' or match.namespace == 'registrations_campaigns' and match.url_name != 'volunteer' %} class="site-menu-current"{% endif %}>
+                                بیشتر
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                            </summary>
+                            <div class="site-more-panel">
+                                {% if features.audios %}
+                                    <a href="{% url 'audios:audio_list' %}"{% if match.namespace == 'audios' %} aria-current="page"{% endif %}>آرشیو صوتی</a>
+                                {% endif %}
+                                {% if features.campaigns %}
+                                    <a href="{% url 'registrations_campaigns:campaigns' %}{{ nav_query }}"{% if match.namespace == 'registrations_campaigns' and match.url_name != 'volunteer' %} aria-current="{% if match.url_name == 'campaigns' %}page{% else %}location{% endif %}"{% endif %}>پویش‌ها</a>
+                                {% endif %}
+                                {% if menu_scope.options %}
+                                    <div class="site-units-menu" role="group" aria-label="واحدها">
+                                        <span class="site-menu-label">انتخاب واحد</span>
+                                        <a href="{% url 'home' %}"{% if not menu_scope.selected %} aria-current="true"{% endif %}>همهٔ واحدها</a>
+                                        {% for option in menu_scope.options %}
+                                            <a href="{% url 'home' %}?unit={{ option.id }}"{% if menu_scope.selected == option.id %} aria-current="true"{% endif %}>{{ option.menu_label }}</a>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </details>
+                    {% endif %}
+                {% endwith %}
+            </nav>
+
+            <div class="site-header-actions">
+                {% if features.live %}
+                    <a class="site-nav-live" href="{% url 'live:live_page' %}"{% if request.resolver_match.namespace == 'live' %} aria-current="page"{% endif %}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+                            <path d="M8.5 8.5a5 5 0 0 0 0 7m7 0a5 5 0 0 0 0-7M5.5 5.5a9.2 9.2 0 0 0 0 13m13 0a9.2 9.2 0 0 0 0-13"/>
+                        </svg>
+                        پخش زنده
+                    </a>
+                {% endif %}
+                <a class="site-login-link" href="{% if user.is_authenticated %}{% url 'account' %}{% else %}{% url 'login' %}{% endif %}"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3"/>
+                        <path d="M5.5 20v-1a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v1"/>
+                    </svg>
+                    {% if user.is_authenticated %}حساب کاربری{% else %}ورود{% endif %}
+                </a>
+                {% if user.is_authenticated %}
+                    <form class="site-logout-form" method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="site-logout-button" aria-label="خروج از حساب" title="خروج از حساب">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h7m-3-7h10m-3-3 3 3-3 3"/></svg>
+                        </button>
+                    </form>
+                {% endif %}
+                {% if features.volunteers %}
+                    <a class="site-volunteer-link" href="{% url 'registrations_campaigns:volunteer' %}{{ nav_query }}"{% if request.resolver_match.view_name == 'registrations_campaigns:volunteer' %} aria-current="page"{% endif %}>
+                        ثبت‌نام خُدام
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</header>

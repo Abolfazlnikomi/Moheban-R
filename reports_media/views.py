@@ -1,15 +1,15 @@
-from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import F, Q
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, render
-from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from dorm_heiat.unit_filter import unit_filter
+from experience_writing.media import BoundedReader, byte_range
+from site_info.features import get_features
 
-from .assets import format_for
+from .assets import attachment_items, format_for
 from .forms import ArchiveFilters
 from .models import MediaFile, MediaPost
 
@@ -23,6 +23,8 @@ ORDER = {
 @never_cache
 def archive(request):
     form = ArchiveFilters(request.GET or None)
+    if not get_features(request).units:
+        form.fields.pop('unit')
     scope = unit_filter(request)
     posts = scope.apply(MediaPost.objects.visible(archived=True)).select_related('category').prefetch_related(
         'events', 'units', 'tags'
@@ -69,33 +71,13 @@ def archive(request):
 def detail(request, pk):
     visible = MediaPost.objects.visible(archived=True)
     post = get_object_or_404(
-        visible.select_related('category').prefetch_related('events', 'units', 'tags', 'attachments'),
+        visible.select_related('category').prefetch_related('events', 'units', 'tags'),
         pk=pk
     )
     if request.method == 'GET':
         visible.filter(pk=pk).update(views=F('views') + 1)
 
-    items = []
-    for attachment in post.attachments.filter(private=False):
-        try:
-            online = attachment.online
-        except (ValidationError, ValueError):
-            online = None
-
-        if online:
-            kind, url = online
-        elif attachment.file:
-            kind = format_for(attachment.file.name)[0]
-            url = None
-        else:
-            continue
-
-        items.append({
-            'attachment': attachment,
-            'kind': kind,
-            'online_url': url,
-            'file_url': reverse('reports_media:file', args=[attachment.pk]) if attachment.file else None
-        })
+    items = attachment_items(post.attachments.filter(private=False), 'reports_media:file')
 
     return render(request, 'reports_media/detail.html', {
         'post': post,
@@ -110,7 +92,7 @@ def admin_can_view(user, model):
     )
 
 
-def serve_asset(request, field):
+def serve_asset(request, field, *, mime_override=None):
     if not field:
         raise Http404
     kind, mime, _ = format_for(field.name)
@@ -118,11 +100,28 @@ def serve_asset(request, field):
         stream = field.open('rb')
     except FileNotFoundError as error:
         raise Http404 from error
-    response = FileResponse(
-        stream,
-        content_type=mime,
-        as_attachment='download' in request.GET or kind in {'document', 'download'}
-    )
+    mime = mime_override or mime
+    playable = mime.startswith(('video/', 'audio/'))
+    download = 'download' in request.GET or (not playable and kind in {'document', 'download'})
+    window = None
+    if playable and not download and request.method == 'GET' and not request.headers.get('If-Range'):
+        window = byte_range(request.headers.get('Range', ''), stream.size)
+    if window is None:
+        response = FileResponse(stream, content_type=mime, as_attachment=download)
+    else:
+        first, last = window
+        size = stream.size
+        if first > last:
+            stream.close()
+            response = HttpResponse(status=416, headers={'Content-Range': f'bytes */{size}'})
+        else:
+            length = last - first + 1
+            response = StreamingHttpResponse(
+                BoundedReader(stream, first, length), status=206, content_type=mime,
+                headers={'Content-Length': str(length), 'Content-Range': f'bytes {first}-{last}/{size}'},
+            )
+    if playable and not download:
+        response['Accept-Ranges'] = 'bytes'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"
     return response

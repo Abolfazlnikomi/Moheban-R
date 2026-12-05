@@ -14,7 +14,6 @@
 | نشریات | استایل عمومی؛ برای تغییر مختص نشریات، CSS را در قالب همان صفحه اضافه کنید | `publications/templates/publications/` |
 | فعالیت ها  | `night_gatherings/static/night_gatherings/gatherings.css`؛ بعضی استایل‌های پخش‌کننده در `player.html` | `night_gatherings/templates/night_gatherings/` |
 | پویش‌ها و ثبت‌نام خُدام | `registrations_campaigns/static/registrations_campaigns/forms.css` | `registrations_campaigns/templates/registrations_campaigns/` |
-| نظرها و نظرسنجی | استایل عمومی؛ برای تغییر مختص نظرسنجی، CSS را در قالب همان صفحه اضافه کنید | `feedback_polls/templates/feedback_polls/` |
 | پخش زنده (صفحهٔ عمومی) | `live/static/live/live.css` | `live/templates/live/live_page.html` |
 | فرم مدیریت پخش زنده | `live/static/live/management.css` | `live/templates/live/management.html` |
 | ورود و تغییر رمز | استایل عمومی؛ برای تغییر مختص فرم، CSS را در قالب همان صفحه اضافه کنید | `accounts/templates/accounts/` |

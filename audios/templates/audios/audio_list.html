@@ -1,0 +1,58 @@
+{% extends "site_ui/base.html" %}
+{% load static audio_dates %}
+
+{% block title %}آرشیو صوتی | محبان{% endblock %}
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'audios/archive.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="audio-archive">
+  <header class="audio-intro">
+    <p>رسانهٔ هیئت محبان</p>
+    <h1>آرشیو صوتی</h1>
+    <p>روضه، مداحی و سخنرانی‌های مراسم هیئت را اینجا بشنوید.</p>
+  </header>
+  <form class="audio-filter" method="get">
+    <label for="audio-category">نوع صوت</label>
+    <select id="audio-category" name="category">
+      <option value="">همهٔ دسته‌ها</option>
+      {% for key, label in categories %}
+        <option value="{{ key }}"{% if key == category %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">نمایش</button>
+  </form>
+  <div class="audio-grid">
+    {% for audio, external_url, playable in tracks %}
+      <article class="audio-card">
+        <p class="audio-meta">
+          <span>{{ audio.get_category_display }}</span>
+          <time datetime="{{ audio.event_date|date:'Y-m-d' }}">{{ audio.event_date|jalali_date }}</time>
+        </p>
+        <h2>{{ audio.title }}</h2>
+        {% if audio.speaker %}<p class="audio-speaker">{{ audio.speaker }}</p>{% endif %}
+        {% if audio.description %}<p class="audio-description">{{ audio.description }}</p>{% endif %}
+        {% if audio.audio_file %}
+          {% url 'audios:file' audio.pk as file_url %}
+          <audio controls preload="none" src="{{ file_url }}" aria-label="{{ audio.title }}"></audio>
+          <a class="audio-link" href="{{ file_url }}?download=1">دانلود فایل</a>
+        {% elif external_url %}
+          {% if playable %}<audio controls preload="none" src="{{ external_url }}" aria-label="{{ audio.title }}"></audio>{% endif %}
+          <a class="audio-link" href="{{ external_url }}" target="_blank" rel="noopener noreferrer">باز کردن پیوند صوت</a>
+        {% endif %}
+      </article>
+    {% empty %}
+      <p class="audio-empty">هنوز فایل صوتی در این بخش منتشر نشده است.</p>
+    {% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+    <nav class="audio-pagination" aria-label="صفحه‌بندی آرشیو صوتی">
+      {% if page.has_previous %}<a href="?category={{ category|urlencode }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+      <span>صفحهٔ {{ page.number }} از {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?category={{ category|urlencode }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

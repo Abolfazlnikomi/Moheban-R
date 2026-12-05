@@ -270,7 +270,7 @@ class AccountTests(TestCase):
                 self.assertNotContains(response, '/static/admin/')
                 form_response = self.client.get(resource.url('add'))
                 if model_name in ('articlecomment', 'campaignentry', 'volunteerapplication',
-                                  'volunteersettings', 'footersettings'):
+                                  'volunteersettings', 'footersettings', 'sitefeatures'):
                     self.assertEqual(form_response.status_code, 403)
                 else:
                     self.assertTemplateUsed(form_response, 'workspace/form.html')

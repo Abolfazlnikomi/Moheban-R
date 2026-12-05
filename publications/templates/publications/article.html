@@ -20,18 +20,24 @@
     <label>پیوند مقاله <input type="url" readonly value="{{ canonical }}" dir="ltr"></label>
   </div>
 </section>
+{% if features.article_ratings or features.article_comments %}
 <section class="mag-panel">
-  <h2>امتیاز و نظرات</h2>
-  {% if scores.count %}<p>{{ scores.average|floatformat:1 }} از ۵ · {{ scores.count }} رأی</p>{% else %}<p>هنوز رأیی ثبت نشده است.</p>{% endif %}
-  {% if user.is_authenticated %}
-    <form method="post" action="{% url 'publications:rate' item.issue_id item.pk %}" class="mag-actions">{% csrf_token %}{{ rating_form }}<button type="submit">ذخیرهٔ امتیاز</button></form>
-    <form method="post" action="{% url 'publications:comment' item.issue_id item.pk %}" class="mag-comment">{% csrf_token %}{{ comment_form }}<button type="submit">ثبت نظر برای بررسی</button></form>
-  {% else %}
-    <p><a href="{% url 'login' %}?next={{ item.get_absolute_url|urlencode }}">برای ثبت نظر یا امتیاز وارد شوید</a>.</p>
+  <h2>{% if features.article_ratings %}امتیاز{% endif %}{% if features.article_ratings and features.article_comments %} و {% endif %}{% if features.article_comments %}نظرات{% endif %}</h2>
+  {% if features.article_ratings %}
+    {% if scores.count %}<p>{{ scores.average|floatformat:1 }} از ۵ · {{ scores.count }} رأی</p>{% else %}<p>هنوز امتیازی ثبت نشده است.</p>{% endif %}
   {% endif %}
+  {% if user.is_authenticated %}
+    {% if features.article_ratings %}<form method="post" action="{% url 'publications:rate' item.issue_id item.pk %}" class="mag-actions">{% csrf_token %}{{ rating_form }}<button type="submit">ذخیرهٔ امتیاز</button></form>{% endif %}
+    {% if features.article_comments %}<form method="post" action="{% url 'publications:comment' item.issue_id item.pk %}" class="mag-comment">{% csrf_token %}{{ comment_form }}<button type="submit">ثبت نظر برای بررسی</button></form>{% endif %}
+  {% else %}
+    <p><a href="{% url 'login' %}?next={{ item.get_absolute_url|urlencode }}">برای مشارکت وارد شوید</a>.</p>
+  {% endif %}
+  {% if features.article_comments %}
   {% for note in comments %}
     <article class="mag-note mag-prose"><strong>{{ note.author.get_full_name|default:note.author.get_username }}</strong>{{ note.body|rich_html }}</article>
   {% empty %}<p>هنوز نظر تأییدشده‌ای وجود ندارد.</p>{% endfor %}
   {% include "publications/pagination.html" with page=comments %}
+  {% endif %}
 </section>
+{% endif %}
 {% endblock %}

@@ -5,6 +5,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from django.urls import reverse
 
 FORMATS = {
     '.jpg': ('image', 'image/jpeg', 10),
@@ -19,6 +20,7 @@ FORMATS = {
     '.pdf': ('document', 'application/pdf', 20),
 }
 UPLOAD_HELP = 'عکس JPG/PNG/WebP: ۱۰، ویدیو MP4/WebM: ۱۵۰، صدا MP3/WAV/OGG: ۳۰ و PDF: ۲۰ مگابایت.'
+LINK_HELP = 'لینک مستقیم HTTPS عکس، صدا، ویدیو یا PDF، یا پیوند اشتراک آپارات، یوتیوب یا SoundCloud.'
 
 
 def extension(name):
@@ -144,3 +146,23 @@ def resolve_embed(value):
 
 def validate_embed(value):
     resolve_embed(value)
+
+
+def attachment_items(attachments, file_route):
+    items = []
+    for attachment in attachments:
+        sources = []
+        if attachment.file:
+            kind = format_for(attachment.file.name)[0]
+            sources.append({
+                'kind': kind, 'url': reverse(file_route, args=[attachment.pk]), 'uploaded': True,
+            })
+        if attachment.embed:
+            try:
+                kind, url = resolve_embed(attachment.embed)
+                sources.append({'kind': kind, 'url': url})
+            except (ValidationError, ValueError):
+                pass
+        if sources:
+            items.append({'caption': attachment.caption, 'sources': sources})
+    return items

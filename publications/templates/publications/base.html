@@ -9,7 +9,9 @@
     <a class="mag-brand" href="{% url 'publications:list' %}{{ scope.query }}">{{ label }}</a>
     <a href="{% url 'publications:articles' %}{{ scope.query }}">مقالات</a>
     <a href="{% url 'publications:about' %}">شناسنامه</a>
+    {% if features.newsletter %}
     <a href="{% url 'publications:newsletter' %}">خبرنامه</a>
+    {% endif %}
   </nav>
   {% if messages %}<ul class="mag-panel" role="status">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
   {% block magazine %}{% endblock %}

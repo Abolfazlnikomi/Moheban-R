@@ -12,7 +12,7 @@ from .models import FooterSettings
 
 class FooterTests(TestCase):
     def test_footer_is_shared_and_optional_links_are_hidden(self):
-        for name in ('home', 'login', 'announcements:list', 'feedback_polls:index'):
+        for name in ('home', 'login', 'announcements:list', 'audios:audio_list'):
             response = self.client.get(reverse(name))
             self.assertContains(response, '<footer class="site-footer mohban-footer"', count=1)
             self.assertContains(response, 'درباره ما')

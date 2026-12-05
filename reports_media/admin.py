@@ -22,18 +22,20 @@ class ProtectedFileLink:
 
 
 class ProtectedFileWidget(AdminFileWidget):
+    def route(self, instance):
+        return 'reports_media:file' if isinstance(instance, MediaFile) else 'reports_media:cover'
+
     def get_context(self, name, value, attrs):
         if value and getattr(value, 'instance', None) and value.instance.pk:
             instance = value.instance
-            route = 'file' if isinstance(instance, MediaFile) else 'cover'
             value = ProtectedFileLink(
                 value.name,
-                reverse(f'reports_media:{route}', args=[instance.pk]),
+                reverse(self.route(instance), args=[instance.pk]),
             )
         return super().get_context(name, value, attrs)
 
 
-class MediaFileInline(admin.TabularInline):
+class MediaFileInline(admin.StackedInline):
     model = MediaFile
     extra = 1
     fields = ('order', 'caption', 'file', 'embed', 'preview_player', 'private')
@@ -96,6 +98,7 @@ class MediaPostAdmin(UnitContentAdmin):
         'category',
         'event_date',
         'published_at',
+        'expires_at',
         'views',
     )
     list_filter = ('status', 'kind', 'category', 'events', 'units', 'is_public')
@@ -135,6 +138,7 @@ class MediaPostAdmin(UnitContentAdmin):
             'fields': (
                 'status',
                 'published_at',
+                'expires_at',
                 'show_in_archive',
                 'created_by',
                 'views',

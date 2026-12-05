@@ -12,7 +12,7 @@ from PIL import Image
 from dorm_heiat.models import Unit, UnitType
 from night_gatherings.models import Gathering
 
-from .models import Announcement
+from .models import Announcement, AnnouncementAttachment
 
 
 def uploaded_image(name):
@@ -92,4 +92,35 @@ class AnnouncementTests(TestCase):
 
     def test_superuser_can_open_native_admin_form(self):
         self.client.force_login(User.objects.create_superuser(username='administrator'))
-        self.assertContains(self.client.get(reverse('admin:announcements_announcement_add')), 'multiple')
+        form = self.client.get(reverse('admin:announcements_announcement_add'))
+        self.assertContains(form, 'multiple')
+        self.assertContains(form, 'attachments-0-file')
+
+    def test_pdf_upload_and_online_image_from_staff_panel(self):
+        notice = Announcement.objects.create(title='Media notice', published=True)
+        add_url = reverse('staff_panel:announcements_announcementattachment_add', args=[notice.pk])
+        self.client.force_login(User.objects.create_superuser(username='editor'))
+        with TemporaryDirectory() as directory, self.settings(MEDIA_ROOT=directory):
+            fields = {'caption': 'Media caption', 'order': 0}
+            invalid = self.client.post(add_url, {**fields, 'file': SimpleUploadedFile('not-a-pdf.pdf', b'<html>')})
+            self.assertIn('file', invalid.context['form'].errors)
+            empty = self.client.post(add_url, fields)
+            self.assertTrue(empty.context['form'].non_field_errors())
+            self.assertFalse(AnnouncementAttachment.objects.exists())
+            response = self.client.post(add_url, {
+                **fields, 'file': SimpleUploadedFile('notice.pdf', b'%PDF-1.4\n'),
+                'embed': 'https://example.com/picture.webp?size=large',
+            })
+            self.assertEqual(response.status_code, 302)
+            attachment = AnnouncementAttachment.objects.get()
+            file_url = reverse('announcements:file', args=[attachment.pk])
+            self.client.logout()
+            page = self.client.get(notice.get_absolute_url())
+            self.assertContains(page, file_url + '?download=1')
+            self.assertContains(page, '<img src="https://example.com/picture.webp?size=large"')
+            download = self.client.get(file_url)
+            self.assertEqual(download['Content-Type'], 'application/pdf')
+            self.assertTrue(download['Content-Disposition'].startswith('attachment'))
+            download.close()
+            Announcement.objects.filter(pk=notice.pk).update(published=False)
+            self.assertEqual(self.client.get(file_url).status_code, 404)

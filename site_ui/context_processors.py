@@ -1,9 +1,9 @@
 THEMES = {
     'accounts': 'account',
     'announcements': 'announcements',
+    'audios': 'audios',
     'donations': 'donations',
     'experience_writing': 'experience',
-    'feedback_polls': 'feedback',
     'home_page': 'home',
     'live': 'live',
     'night_gatherings': 'gatherings',

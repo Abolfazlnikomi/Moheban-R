@@ -2,6 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from site_info.media import serve_development_media
 from site_info.views import logo
 
 urlpatterns = [
@@ -18,7 +19,6 @@ urlpatterns = [
     path('reports/', include('reports_media.urls')),
 
     path('announcements/', include('announcements.urls')),
-    path('feedback/', include('feedback_polls.urls')),
     path('publications/', include('publications.urls')),
     path('night-gatherings/', include('night_gatherings.urls')),
     path('', include('registrations_campaigns.urls')),
@@ -32,6 +32,7 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,
+        view=serve_development_media,
         document_root=settings.MEDIA_ROOT
     )
 

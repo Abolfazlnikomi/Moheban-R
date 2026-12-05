@@ -1,21 +1,35 @@
 
 from django.contrib import admin
+from django.db import models
 
 from dorm_heiat.admin import EditorialAdmin
+from reports_media.admin import ProtectedFileWidget
 
 from .forms import AnnouncementForm
-from .models import Announcement
+from .models import Announcement, AnnouncementAttachment
+
+
+class AnnouncementAttachmentWidget(ProtectedFileWidget):
+    def route(self, instance):
+        return 'announcements:file'
+
+
+class AnnouncementAttachmentInline(admin.StackedInline):
+    model = AnnouncementAttachment
+    extra = 1
+    fields = ('caption', 'file', 'embed', 'order')
+    formfield_overrides = {models.FileField: {'widget': AnnouncementAttachmentWidget}}
 
 
 @admin.register(Announcement)
 class AnnouncementAdmin(EditorialAdmin):
     form = AnnouncementForm
+    inlines = (AnnouncementAttachmentInline,)
 
     fields = (
         *AnnouncementForm.Meta.fields,
         'new_images',
         'remove_images',
-        'remove_video',
     )
 
     list_display = (
@@ -57,10 +71,15 @@ class AnnouncementAdmin(EditorialAdmin):
                 if field != 'remove_images'
             )
 
-        if not obj or not obj.video:
-            fields = tuple(
-                field for field in fields
-                if field != 'remove_video'
-            )
-
         return fields
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name in {'cover', 'video'}:
+            route_name = 'announcements:' + db_field.name
+
+            class ExistingAssetWidget(ProtectedFileWidget):
+                def route(self, instance):
+                    return route_name
+
+            kwargs['widget'] = ExistingAssetWidget
+        return super().formfield_for_dbfield(db_field, request, **kwargs)

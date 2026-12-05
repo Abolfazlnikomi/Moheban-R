@@ -1,0 +1,33 @@
+{% if items %}
+<section class="site-media" aria-label="رسانه‌ها و فایل‌های پیوست">
+  <p class="site-media-heading">رسانه‌ها و فایل‌های پیوست</p>
+  <ul class="site-media-grid">
+    {% for item in items %}
+      <li class="site-media-card">
+        <h3>{{ item.caption|default:"رسانهٔ پیوست" }}</h3>
+        {% for source in item.sources %}
+          <div class="site-media-source">
+          {% if source.kind == 'image' %}
+            <img src="{{ source.url }}" alt="{{ item.caption|default:'تصویر پیوست' }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          {% elif source.kind == 'video' %}
+            <video src="{{ source.url }}" controls playsinline preload="none" aria-label="{{ item.caption|default:'ویدیو' }}"></video>
+          {% elif source.kind == 'audio' %}
+            <audio src="{{ source.url }}" controls preload="none" aria-label="{{ item.caption|default:'فایل صوتی' }}"></audio>
+          {% elif source.kind == 'frame' or source.kind == 'document_frame' %}
+            <iframe src="{{ source.url }}" title="{{ item.caption|default:'رسانهٔ آنلاین' }}" loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          {% elif source.kind == 'document' %}
+            <p>سند PDF</p>
+          {% endif %}
+          {% if source.uploaded %}
+            <a class="site-media-action" href="{{ source.url }}?download=1">دانلود فایل</a>
+          {% else %}
+            <a class="site-media-action" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">باز کردن پیوند رسانه</a>
+          {% endif %}
+          </div>
+        {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

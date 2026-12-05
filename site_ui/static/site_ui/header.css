@@ -1,0 +1,161 @@
+.site-header {
+  --header-surface: #fdfcf9;
+  --header-ink: #18372e;
+  --header-muted: #596961;
+  --header-line: #e4e8df;
+  --header-highlight: #e9f1ea;
+  --header-shadow: 0 14px 36px #163d301a, 0 3px 8px #163d300b;
+  position: sticky;
+  inset-block-start: 0;
+  isolation: isolate;
+  z-index: 1000;
+  background: var(--header-surface);
+  border-block-end: 1px solid var(--header-line);
+}
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(.9rem, 2vw, 2.15rem);
+  max-inline-size: 90rem;
+  min-block-size: 4.45rem;
+  margin-inline: auto;
+  padding: .65rem clamp(.85rem, 3vw, 2.25rem);
+}
+.site-header a { text-decoration: none; }
+.site-header :focus-visible { outline-color: var(--emerald-3); }
+.site-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .65rem;
+  color: var(--header-ink);
+}
+.site-brand .site-logo-frame {
+  --logo-width: 2.72rem;
+  --logo-height: 2.72rem;
+  --logo-inset: .25rem;
+  border-color: #dbe6dc;
+  border-radius: .85rem;
+  background: #f0f5ef;
+  box-shadow: none;
+}
+.brand-content { display: grid; gap: .13rem; }
+.brand-content strong { font-size: 1.42rem; font-weight: 900; line-height: 1.08; }
+.brand-content small { color: var(--header-muted); font-size: .7rem; white-space: nowrap; }
+.site-header-panel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  min-inline-size: 0;
+}
+.site-nav, .site-header-actions { display: flex; align-items: center; gap: .22rem; }
+.site-nav > a, .site-menu > summary, .site-more-panel a,
+.site-header-actions a, .site-logout-button, .mobile-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  min-block-size: 2.55rem;
+  padding: .43rem .65rem;
+  border: 1px solid transparent;
+  border-radius: .68rem;
+  background: transparent;
+  color: var(--header-ink);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.site-nav > a:hover, .site-menu > summary:hover, .site-menu[open] > summary,
+.site-header-actions .site-login-link:hover, .site-logout-button:hover {
+  background: #f2f4ee;
+}
+.site-nav > a[aria-current], .site-menu > .site-menu-current,
+.site-more-panel a[aria-current], .site-header-actions a[aria-current]:not(.site-volunteer-link) {
+  background: var(--header-highlight);
+  color: #195239;
+}
+.site-menu { position: relative; }
+.site-menu > summary { list-style: none; }
+.site-menu > summary::-webkit-details-marker { display: none; }
+.site-menu > summary svg { inline-size: .95rem; block-size: .95rem; transition: transform .16s ease; }
+.site-menu[open] > summary svg { transform: rotate(180deg); }
+.site-more-panel {
+  position: absolute;
+  inset-block-start: calc(100% + .55rem);
+  inset-inline-start: 0;
+  display: grid;
+  gap: .15rem;
+  inline-size: 15rem;
+  max-block-size: min(22rem, 60vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .45rem;
+  border: 1px solid var(--header-line);
+  border-radius: .9rem;
+  box-shadow: var(--header-shadow);
+  background: var(--header-surface);
+}
+.site-menu:not([open]) > .site-more-panel { display: none; }
+.site-more-panel a { display: flex; justify-content: start; white-space: normal; }
+.site-more-panel a:hover { background: var(--header-highlight); }
+.site-units-menu { border-block-start: 1px solid var(--header-line); margin-block-start: .2rem; padding-block-start: .35rem; }
+.site-units-menu:first-child { border: 0; margin: 0; padding: 0; }
+.site-menu-label { display: block; padding: .25rem .65rem; color: var(--header-muted); font-size: .72rem; }
+.site-header-actions { gap: .3rem; }
+.site-header-actions svg, .mobile-menu-toggle svg { flex: none; inline-size: 1.1rem; block-size: 1.1rem; }
+.site-header-actions .site-nav-live { color: #954435; }
+.site-nav-live:hover { background: #faeee7; }
+.site-header-actions .site-volunteer-link { background: var(--emerald); color: #fff; padding-inline: .8rem; }
+.site-header-actions .site-volunteer-link:hover { background: var(--emerald-2); }
+.site-volunteer-link[aria-current] { box-shadow: inset 0 0 0 2px #ffffff75; }
+.site-logout-form { display: flex; margin: 0; }
+.site-logout-button { padding-inline: .48rem; }
+.mobile-menu-toggle, .mobile-menu-toggle .site-close-icon { display: none; }
+.mobile-menu-toggle[aria-expanded="true"] .site-menu-icon { display: none; }
+.mobile-menu-toggle[aria-expanded="true"] .site-close-icon { display: block; }
+
+@media (max-width: 66rem) {
+  .site-header-inner { flex-wrap: wrap; gap: .65rem; min-block-size: 3.95rem; }
+  .site-header[data-menu-ready] .mobile-menu-toggle {
+    display: inline-flex;
+    border-color: var(--header-line);
+    padding-inline: .8rem;
+  }
+  .mobile-menu-toggle[aria-expanded="true"] { background: var(--header-highlight); }
+  .site-header-panel {
+    flex: 1 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+    max-block-size: 70vh;
+    max-block-size: min(70dvh, 34rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: .6rem;
+    border: 1px solid var(--header-line);
+    border-radius: 1rem;
+    background: var(--header-surface);
+  }
+  .site-header[data-menu-ready] .site-header-panel {
+    position: absolute;
+    inset-block-start: calc(100% + .45rem);
+    inset-inline: clamp(.55rem, 3vw, 2.25rem);
+    box-shadow: var(--header-shadow);
+  }
+  .site-header[data-menu-ready] .site-header-panel:not(.is-open) { display: none; }
+  .site-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+  .site-nav > a, .site-menu > summary { justify-content: start; min-block-size: 2.8rem; background: #f6f7f3; }
+  .site-menu { grid-column: 1 / -1; }
+  .site-menu > summary { justify-content: space-between; }
+  .site-more-panel { position: static; inline-size: 100%; max-block-size: none; margin-block-start: .35rem; box-shadow: none; }
+  .site-header-actions { flex-wrap: wrap; padding-block-start: .6rem; border-block-start: 1px solid var(--header-line); }
+  .site-header-actions a { min-block-size: 2.7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header *, .site-header *::before { transition: none; }
+}

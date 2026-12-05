@@ -1,7 +1,0 @@
-.feedback-page { width: min(64rem, calc(100% - 2rem)); margin: 2rem auto 3.5rem; line-height: 1.8; overflow-wrap: anywhere; }
-.feedback-editor { max-width: 43rem; }
-.feedback-page > form, .feedback-page > section, .feedback-page > article { margin-block: 1rem; padding: clamp(1rem, 3vw, 1.6rem); background: #f7ecd5; border: 1px solid #cebc97; border-radius: .9rem; }
-.feedback-page article + article { border-block-start: 1px solid #d6c6a6; margin-block-start: .8rem; padding-block-start: .8rem; }
-.feedback-page a { color: #254f38; text-underline-offset: .2em; }
-.feedback-page button { border: 0; border-radius: .5rem; padding: .5rem .85rem; color: #fff8e8; background: #315b47; cursor: pointer; }
-.feedback-page :is(select, input:not([type="radio"], [type="checkbox"], [type="hidden"])) { max-width: 100%; border: 1px solid #a29275; border-radius: .4rem; padding: .35rem .55rem; background: #fffbef; }

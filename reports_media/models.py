@@ -11,7 +11,7 @@ from django_ckeditor_5.fields import CKEditor5Field  # یا ckeditor.fields.Rich
 
 from dorm_heiat.models import UnitContent, discoverable
 
-from .assets import UPLOAD_HELP, extension, resolve_embed, validate_cover, validate_embed, validate_upload
+from .assets import LINK_HELP, UPLOAD_HELP, extension, resolve_embed, validate_cover, validate_embed, validate_upload
 
 
 def upload_path(instance, filename):
@@ -49,10 +49,13 @@ class Event(NamedModel):
 
 class MediaPostQuerySet(models.QuerySet):
     def visible(self, archived=False):
+        now = timezone.now()
         statuses = Q(status=MediaPost.Status.PUBLISHED)
         if archived:
             statuses |= Q(status=MediaPost.Status.ARCHIVED, show_in_archive=True)
-        return discoverable(self.filter(statuses, published_at__lte=timezone.now()))
+        return discoverable(self.filter(
+            statuses, Q(expires_at__isnull=True) | Q(expires_at__gt=now), published_at__lte=now,
+        ))
 
 
 class MediaPost(UnitContent):
@@ -86,6 +89,8 @@ class MediaPost(UnitContent):
     description = CKEditor5Field('متن کامل گزارش', config_name='extends')
     event_date = models.DateField('تاریخ مراسم', db_index=True)
     published_at = models.DateTimeField('زمان انتشار', null=True, blank=True, help_text='برای انتشار فوری خالی بگذارید.')
+    expires_at = models.DateTimeField('زمان انقضا', null=True, blank=True, db_index=True,
+                                     help_text='خالی بگذارید تا گزارش خودکار حذف نشود.')
     category = models.ForeignKey(Category, models.PROTECT, verbose_name='دسته‌بندی')
     tags = models.ManyToManyField(Tag, blank=True, verbose_name='برچسب‌ها')
     events = models.ManyToManyField(Event, blank=True, verbose_name='مراسم‌ها')
@@ -111,6 +116,11 @@ class MediaPost(UnitContent):
 
     def clean(self):
         super().clean()
+        publication = self.published_at
+        if not publication and self.status == self.Status.PUBLISHED:
+            publication = timezone.now()
+        if self.expires_at and publication and self.expires_at <= publication:
+            raise ValidationError({'expires_at': 'زمان انقضا باید بعد از زمان انتشار باشد.'})
         # پاک‌سازی و کنترل امنیتی HTML تولیدشده توسط CKEditor
         if self.description:
             self.description = bleach.clean(
@@ -137,7 +147,7 @@ class MediaFile(models.Model):
                             help_text=UPLOAD_HELP)
     embed = models.CharField('پیوند یا کد اشتراک (آپارات، یوتیوب و...)', max_length=3000, blank=True,
                              validators=[validate_embed],
-                             help_text='می‌توانید لینک ویدئوی آپارات، یوتیوب یا فایل صوتی را اینجا قرار دهید.')
+                             help_text=LINK_HELP)
     caption = models.CharField('عنوان یا توضیح رسانه', max_length=200, blank=True)
     order = models.PositiveIntegerField('ترتیب نمایش', default=0)
     private = models.BooleanField('خصوصی (فقط مدیر مجاز)', default=False)

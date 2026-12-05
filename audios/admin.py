@@ -1,7 +1,13 @@
 
 from django.contrib import admin
+from reports_media.admin import ProtectedFileWidget
 from .models import Audio
 from .forms import AudioAdminForm
+
+
+class AudioFileWidget(ProtectedFileWidget):
+    def route(self, instance):
+        return 'audios:file'
 
 
 @admin.register(Audio)
@@ -61,3 +67,8 @@ class AudioAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = ('created_at',)
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == 'audio_file':
+            kwargs['widget'] = AudioFileWidget
+        return super().formfield_for_dbfield(db_field, request, **kwargs)

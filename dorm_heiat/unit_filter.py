@@ -1,4 +1,5 @@
 from collections import defaultdict
+from site_info.features import get_features
 
 from .models import Unit
 
@@ -38,6 +39,11 @@ class UnitTree:
 
 class UnitFilter:
     def __init__(self, request):
+        if not get_features(request).units:
+            self.selected = ''
+            self.options = []
+            self.ids = None
+            return
         self.tree = UnitTree()
         self.selected = request.GET.get('unit', '')
         self.options = self.tree.options

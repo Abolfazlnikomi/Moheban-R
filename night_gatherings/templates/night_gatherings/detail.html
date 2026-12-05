@@ -1,6 +1,10 @@
 {% extends "night_gatherings/layout.html" %}
-{% load richtext %}
+{% load static richtext %}
 {% block title %}{{ gathering.title }} | فعالیت ها{% endblock %}
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'site_ui/media.css' %}">
+{% endblock %}
 {% block gatherings %}
 <a class="back" href="{% url 'night_gatherings:list' %}{{ scope.query }}">بازگشت به فعالیت ها </a>
 <article class="detail">
@@ -12,7 +16,7 @@
   </header>
   {% if gathering.poster %}<img class="detail-cover" src="{% url 'night_gatherings:poster' gathering.pk %}" alt="پوستر {{ gathering.title }}">{% endif %}
   <div class="prose">{{ gathering.description|rich_html }}</div>
-  {% if site_announcements %}
+  {% if features.announcements and site_announcements %}
     <section>
       <h2>اطلاعیه‌های مرتبط</h2>
       <ul>
@@ -41,11 +45,7 @@
           <h3>{{ report.title }}</h3>
           {% if report.summary %}<p>{{ report.summary }}</p>{% endif %}
           <div class="prose">{{ report.description|rich_html }}</div>
-          <div class="gallery">
-            {% for item in items %}
-              {% include "night_gatherings/player.html" with source=item.source local_url=item.local_url post=report %}
-            {% endfor %}
-          </div>
+          {% include "site_ui/media_attachments.html" %}
         </article>
       {% endfor %}
     </section>

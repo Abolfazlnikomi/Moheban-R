@@ -7,6 +7,7 @@
 {% block extra_css %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'announcements/gallery.css' %}">
+  <link rel="stylesheet" href="{% static 'site_ui/media.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -74,6 +75,7 @@
         </div>
       </section>
     {% endif %}
+    {% include "site_ui/media_attachments.html" %}
   </article>
 </div>
 {% endblock %}

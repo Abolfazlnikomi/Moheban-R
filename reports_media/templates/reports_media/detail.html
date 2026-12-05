@@ -1,6 +1,10 @@
 {% extends "site_ui/base.html" %}
 {% load static richtext %}
-{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'reports_media/detail.css' %}">{% endblock %}
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'reports_media/detail.css' %}">
+  <link rel="stylesheet" href="{% static 'site_ui/media.css' %}">
+{% endblock %}
 
 {% block content %}
 
@@ -42,29 +46,7 @@
     {{ post.description|rich_html }}
   </article>
 
-  <!-- لیست فایل‌ها و پیوست‌ها -->
-  {% if items %}
-    <section class="attachments-card">
-      <h3 class="attachments-title">📎 فایل‌های ضمیمه و چندرسانه‌ای</h3>
-      <div>
-        {% for item in items %}
-          <div class="attachment-item">
-            <div>
-              <strong>{{ item.attachment.title|default:"فایل پیوست" }}</strong>
-              <span style="font-size: 0.75rem; color: #64748b; margin-right: 0.5rem;">({{ item.kind }})</span>
-            </div>
-            <div>
-              {% if item.file_url %}
-                <a href="{{ item.file_url }}?download" class="btn-download">دانلود فایل</a>
-              {% elif item.online_url %}
-                <a href="{{ item.online_url }}" target="_blank" class="btn-download">مشاهده آنلاین</a>
-              {% endif %}
-            </div>
-          </div>
-        {% endfor %}
-      </div>
-    </section>
-  {% endif %}
+  {% include "site_ui/media_attachments.html" %}
 
 </div>
 {% endblock %}

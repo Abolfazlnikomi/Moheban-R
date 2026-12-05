@@ -1,14 +1,12 @@
-from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, render
-from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from dorm_heiat.unit_filter import unit_filter
-from reports_media.assets import format_for, resolve_embed
+from reports_media.assets import attachment_items
 from reports_media.views import serve_asset
 
 from .models import Gathering, GatheringNotice, GatheringReport, ReportAsset
@@ -38,21 +36,6 @@ def listing(request):
     })
 
 
-def report_item(attachment):
-    local_url = reverse('night_gatherings:asset', args=[attachment.pk]) if attachment.file else ''
-    if attachment.embed:
-        try:
-            kind, url = resolve_embed(attachment.embed)
-        except (ValidationError, ValueError):
-            pass
-        else:
-            return {'attachment': attachment, 'kind': kind, 'online_url': url, 'source': url, 'local_url': local_url}
-    if local_url:
-        kind = format_for(attachment.file.name)[0]
-        return {'attachment': attachment, 'kind': kind, 'source': local_url, 'local_url': local_url}
-    return None
-
-
 @require_safe
 @never_cache
 def detail(request, pk):
@@ -62,7 +45,7 @@ def detail(request, pk):
     notices = GatheringNotice.visible().filter(gathering=gathering)
     reports = GatheringReport.visible().filter(gathering=gathering).prefetch_related('assets')
     report_list = [
-        (report, [item for attachment in report.assets.all() if (item := report_item(attachment))])
+        (report, attachment_items(report.assets.all(), 'night_gatherings:asset'))
         for report in reports
     ]
     return render(request, 'night_gatherings/detail.html', {

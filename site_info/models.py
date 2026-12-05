@@ -57,3 +57,27 @@ class SocialLink(models.Model):
 
     def __str__(self):
         return self.label
+
+
+class SiteFeatures(models.Model):
+    announcements = models.BooleanField('اطلاعیه‌ها', default=True)
+    reports = models.BooleanField('گزارش‌ها و رسانه', default=True)
+    gatherings = models.BooleanField('فعالیت‌ها و جلسات', default=True)
+    publications = models.BooleanField('نشریات', default=True)
+    newsletter = models.BooleanField('خبرنامهٔ نشریات', default=True)
+    article_comments = models.BooleanField('نظرهای مقالات', default=True)
+    article_ratings = models.BooleanField('امتیازدهی مقالات', default=True)
+    campaigns = models.BooleanField('پویش‌ها', default=True)
+    volunteers = models.BooleanField('ثبت‌نام خُدام', default=True)
+    live = models.BooleanField('پخش زنده', default=True)
+    donations = models.BooleanField('کمک‌های مردمی', default=True)
+    audios = models.BooleanField('آرشیو صوتی', default=True)
+    experiences = models.BooleanField('تجربه‌نویسی', default=True)
+    units = models.BooleanField('انتخاب و فیلتر واحدها', default=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(pk=1), name='site_info_single_features')]
+        verbose_name = verbose_name_plural = 'امکانات سایت'
+
+    def __str__(self):
+        return 'فعال‌سازی و غیرفعال‌سازی امکانات'

@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.urls import reverse
 
 from publications.models import MagazineProfile, NewsletterDelivery, NewsletterSubscription, Publication
+from site_info.features import get_features, route_enabled
 
 
 class Command(BaseCommand):
@@ -14,6 +15,9 @@ class Command(BaseCommand):
         parser.add_argument('--site-url', required=True)
 
     def handle(self, *args, **options):
+        if not route_enabled(get_features(), 'publications:newsletter'):
+            self.stdout.write('The magazine newsletter is disabled.')
+            return
         site_url = options['site_url'].rstrip('/')
         origin = urlsplit(site_url)
         if (origin.scheme not in ('https', 'http') or not origin.hostname or origin.username or

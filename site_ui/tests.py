@@ -2,6 +2,7 @@ from pathlib import Path
 
 from django.apps import apps
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.contrib.staticfiles import finders
 from django.test import TestCase
 from django.urls import reverse
@@ -30,7 +31,6 @@ class AppPresentationTests(TestCase):
             ('announcements:list', 'announcements/list.html'),
             ('reports_media:archive', 'reports_media/archive.html'),
             ('publications:list', 'publications/list.html'),
-            ('feedback_polls:index', 'feedback_polls/index.html'),
             ('night_gatherings:list', 'night_gatherings/list.html'),
             ('registrations_campaigns:campaigns', 'registrations_campaigns/campaigns.html'),
             ('registrations_campaigns:volunteer', 'registrations_campaigns/volunteer.html'),
@@ -54,6 +54,8 @@ class AppPresentationTests(TestCase):
     def test_assets_are_found_in_the_owning_apps(self):
         assets = (
             'site_ui/base.css',
+            'site_ui/header.css',
+            'site_ui/header.js',
             'site_ui/Vazirmatn.woff2',
             'site_ui/account-portal.js',
             'home_page/courtyard-hero.webp',
@@ -67,7 +69,6 @@ class AppPresentationTests(TestCase):
             'site_info/images/social/eitaa.jpg',
             'site_info/brand.svg',
             'accounts/auth.css',
-            'feedback_polls/feedback.css',
             'reports_media/archive.css',
             'workspace/records.css',
         )
@@ -86,7 +87,6 @@ class AppPresentationTests(TestCase):
             ('announcements:list', 'announcements', 'announcements/list.css'),
             ('reports_media:archive', 'reports', 'reports_media/archive.css'),
             ('publications:list', 'magazine', 'publications/magazine.css'),
-            ('feedback_polls:index', 'feedback', 'feedback_polls/feedback.css'),
             ('night_gatherings:list', 'gatherings', 'night_gatherings/gatherings.css'),
             ('registrations_campaigns:campaigns', 'campaigns', 'registrations_campaigns/forms.css'),
             ('registrations_campaigns:volunteer', 'volunteer', 'registrations_campaigns/forms.css'),
@@ -116,3 +116,36 @@ class AppPresentationTests(TestCase):
         self.assertContains(form, 'name="description"')
         self.assertContains(form, 'name="status"')
         self.assertNotContains(form, 'name="content"')
+
+    def test_public_header_marks_selected_section_and_preserves_session_actions(self):
+        guest = self.client.get(reverse('audios:audio_list'))
+        self.assertTemplateUsed(guest, 'site_ui/header.html')
+        self.assertContains(guest, 'aria-controls="site-header-panel" aria-expanded="false"')
+        self.assertContains(guest, '<summary class="site-menu-current">')
+        self.assertContains(guest, f'href="{reverse("audios:audio_list")}" aria-current="page"')
+        self.assertContains(guest, f'class="site-login-link" href="{reverse("login")}"')
+
+        self.client.force_login(get_user_model().objects.create_user('header-member'))
+        member = self.client.get(reverse('announcements:list'))
+        self.assertContains(member, f'href="{reverse("announcements:list")}" aria-current="page"')
+        self.assertContains(member, f'class="site-login-link" href="{reverse("account")}"')
+        self.assertContains(member, f'method="post" action="{reverse("logout")}"')
+
+    def test_retired_feedback_has_no_public_or_staff_interface(self):
+        home = self.client.get(reverse('home'))
+        self.assertNotContains(home, 'نظرات و پیشنهادها')
+        self.assertNotContains(home, 'href="/feedback/')
+        self.assertEqual(self.client.get('/feedback/').status_code, 404)
+        self.assertEqual(self.client.post('/feedback/new/', {'body': 'Not accepted'}).status_code, 404)
+        self.assertEqual(self.client.get('/feedback/polls/1/').status_code, 404)
+
+        self.client.force_login(get_user_model().objects.create_superuser('feedback-regression'))
+        for path in (
+            '/staff/sections/feedback_polls/',
+            '/staff/feedback_polls/feedback/',
+            '/admin/feedback_polls/feedback/',
+            '/admin/feedback_polls/feedbackcategory/',
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path, follow=True).status_code, 404)
+        self.assertFalse(Permission.objects.filter(content_type__app_label='feedback_polls').exists())

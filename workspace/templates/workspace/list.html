@@ -5,10 +5,9 @@
     <div><h1>{{ resource.title }}</h1><p>{{ page.paginator.count }} مورد</p></div>
     {% if add_url %}<a class="member-button member-button-primary" href="{{ add_url }}">افزودن</a>{% endif %}
   </header>
-  {% if resource.search or search_filters %}
+  {% if resource.search %}
     <form class="workspace-form workspace-filter" method="get">
       {% if resource.search %}<div><label for="workspace-query">جست‌وجو</label><input id="workspace-query" type="search" name="q" value="{{ query }}" maxlength="120"></div>{% endif %}
-      {{ search_filters }}
       <button type="submit" class="member-button workspace-neutral">اعمال فیلتر</button>
     </form>
   {% endif %}

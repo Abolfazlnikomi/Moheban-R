@@ -57,11 +57,6 @@ class AnnouncementForm(UnitContentForm):
         widget=forms.CheckboxSelectMultiple,
     )
 
-    remove_video = forms.BooleanField(
-        label='حذف ویدئوی فعلی',
-        required=False,
-    )
-
     class Meta:
         model = Announcement
         fields = (
@@ -89,11 +84,8 @@ class AnnouncementForm(UnitContentForm):
             else:
                 self.fields.pop('remove_images', None)
 
-            if not self.instance.video:
-                self.fields.pop('remove_video', None)
         else:
             self.fields.pop('remove_images', None)
-            self.fields.pop('remove_video', None)
 
     def _save_m2m(self):
         super()._save_m2m()
@@ -103,15 +95,3 @@ class AnnouncementForm(UnitContentForm):
 
         for file in self.cleaned_data.get('new_images', []):
             self.instance.images.create(file=file)
-
-    def save(self, commit=True):
-        instance = super().save(commit=commit)
-
-        if not commit:
-            return instance
-
-        if self.cleaned_data.get('remove_video'):
-            if instance.video:
-                instance.video.delete(save=True)
-
-        return instance
