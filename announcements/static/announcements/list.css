@@ -6,10 +6,10 @@
 
 .announcement-page {
     --ink: #183d32;
-    --muted: #68786e;
+    --muted: #4e614e;
     --gold: #c5a45d;
-    --border: #e9e1d3;
-    --paper: #fffdf8;
+    --border: #d1bf9f;
+    --paper: #f8eed9;
 
     width: min(100%, 1180px);
     max-width: 100%;

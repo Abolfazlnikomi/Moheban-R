@@ -1,5 +1,6 @@
 
 from django.db import models
+from site_ui.richtext import RichTextField
 
 
 class LiveStream(models.Model):
@@ -8,7 +9,7 @@ class LiveStream(models.Model):
         verbose_name="عنوان لایو"
     )
 
-    description = models.TextField(
+    description = RichTextField(
         blank=True,
         verbose_name="توضیحات"
     )

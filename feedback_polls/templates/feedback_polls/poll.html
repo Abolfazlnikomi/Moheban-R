@@ -1,7 +1,7 @@
-{% extends "site_ui/base.html" %}
+{% extends "feedback_polls/base.html" %}
 {% block title %}{{ poll.question }} | محبان{% endblock %}
 {% block content %}
-<div class="account-panel unit-page">
+<div class="account-panel unit-page feedback-page">
   <a href="{% url 'feedback_polls:index' %}">بازگشت به نظرسنجی‌ها</a>
   <h1>{{ poll.question }}</h1>
   <p>{{ poll.category }} · {{ poll.get_status_display }}</p>

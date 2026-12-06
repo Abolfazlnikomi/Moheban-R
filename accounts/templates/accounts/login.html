@@ -1,7 +1,7 @@
-{% extends "site_ui/base.html" %}
+{% extends "accounts/auth_base.html" %}
 {% block title %}ورود{% endblock %}
 {% block content %}
-<main class="account-panel">
+<section class="account-panel auth-panel">
   <h1>ورود به سایت</h1>
   <form method="post">
     {% csrf_token %}
@@ -12,5 +12,5 @@
     <button type="submit">ورود</button>
   </form>
   <p>اگر رمز عبور خود را فراموش کرده‌اید، با مدیر سایت تماس بگیرید.</p>
-</main>
+</section>
 {% endblock %}

@@ -1,0 +1,44 @@
+{% extends "workspace/volunteer_base.html" %}
+{% block volunteer %}
+  <header class="volunteer-card">
+    <h1>{{ resource.title }}</h1>
+    {% if add_url %}<a href="{{ add_url }}">افزودن</a>{% endif %}
+    {% if is_application_list %}
+      <form method="get" class="volunteer-actions">
+        <label for="volunteer-search">جست‌وجوی درخواست‌ها</label>
+        <input id="volunteer-search" type="search" name="q" value="{{ query }}" placeholder="نام، تلفن یا کد ملی">
+        <button type="submit">جست‌وجو</button>
+        {% if query %}<a href="{{ list_url }}">پاک کردن جست‌وجو</a>{% endif %}
+      </form>
+    {% endif %}
+  </header>
+  {% if export_url %}
+    <section class="volunteer-card">
+      <h2>خروجی اکسل</h2>
+      <p>خروجی همهٔ درخواست‌ها یا افرادی که یک گزینهٔ مشخص، مثل تدوین، را انتخاب کرده‌اند.</p>
+      {% include "registrations_campaigns/volunteer_exports.html" %}
+    </section>
+  {% endif %}
+  <section class="volunteer-card">
+    <div class="volunteer-table-wrap">
+      <table>
+        <thead><tr><th scope="col">عنوان</th>{% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr><th scope="row"><a href="{{ row.url }}">{{ row.object }}</a></th>
+              {% for cell in row.cells %}<td>{{ cell|default_if_none:"—" }}</td>{% endfor %}</tr>
+          {% empty %}
+            <tr><td colspan="{{ columns|length|add:1 }}">موردی پیدا نشد.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.has_other_pages %}
+      <nav class="volunteer-actions" aria-label="صفحه‌بندی درخواست‌ها">
+        {% if page.has_previous %}<a href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page.previous_page_number }}">صفحهٔ قبل</a>{% endif %}
+        <span>صفحهٔ {{ page.number }} از {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page.next_page_number }}">صفحهٔ بعد</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}

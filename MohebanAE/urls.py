@@ -2,8 +2,10 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from site_info.views import logo
 
 urlpatterns = [
+    path('site-logo/', logo, name='site_logo'),
     path('', include('home_page.urls')),
     path('', include('accounts.urls')),
     path('admin/', admin.site.urls),

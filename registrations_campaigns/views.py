@@ -10,7 +10,7 @@ from dorm_heiat.models import discoverable
 from dorm_heiat.unit_filter import unit_filter
 
 from .forms import CampaignEntryForm, VolunteerForm
-from .models import Campaign, VolunteerSection, VolunteerSettings
+from .models import Campaign, VolunteerSettings
 
 
 def public_campaigns():
@@ -23,8 +23,9 @@ def volunteer(request):
     scope = unit_filter(request)
     settings = VolunteerSettings.objects.filter(pk=1, enabled=True).first()
     form = None
-    if settings and VolunteerSection.objects.filter(active=True).exists():
-        form = VolunteerForm(request.POST if request.method == 'POST' else None, settings=settings)
+    questions = list(settings.questions.filter(active=True)) if settings else []
+    if questions:
+        form = VolunteerForm(request.POST if request.method == 'POST' else None, questions=questions)
         if request.method == 'POST' and form.is_valid():
             form.save()
             messages.success(request, 'درخواست خادمی ثبت شد و در انتظار بررسی است.')

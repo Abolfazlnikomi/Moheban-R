@@ -7,6 +7,9 @@ from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
+from .jalali import jalali_display
+from .models import VolunteerField, VolunteerSelection
+
 
 def excel_response(filename, headers, rows):
     workbook = Workbook(write_only=True)
@@ -35,15 +38,50 @@ def excel_response(filename, headers, rows):
     return response
 
 
+def volunteer_export_options(queryset):
+    historical = {}
+    for field_id, value in VolunteerSelection.objects.filter(application__in=queryset).order_by(
+        'field_id', 'value'
+    ).values_list('field_id', 'value').distinct():
+        historical.setdefault(field_id, []).append(value)
+    groups = []
+    for field in VolunteerField.objects.all():
+        values = field.option_values() if field.active and field.kind in VolunteerField.CHOICE_KINDS else []
+        values = dict.fromkeys([*values, *historical.get(field.pk, [])])
+        if values:
+            groups.append((field.label, [(f'{field.pk}:{value}', value) for value in values]))
+    return groups
+
+
+def filter_volunteer_option(queryset, token):
+    field_id, separator, value = token.partition(':')
+    if not (separator and field_id.isascii() and field_id.isdigit() and len(field_id) <= 18
+            and 0 < len(value) <= 120):
+        return queryset.none()
+    return queryset.filter(selections__field_id=int(field_id), selections__value=value)
+
+
+def display_volunteer_answer(value):
+    return '، '.join(value) if isinstance(value, list) else value
+
+
 def volunteer_export(queryset):
+    columns = dict(VolunteerField.objects.filter(key__isnull=True, active=True).values_list('pk', 'label'))
+    for answers in queryset.values_list('answers', flat=True).iterator():
+        for answer in answers:
+            columns.setdefault(answer['id'], answer['label'])
+
+    def rows():
+        for app in queryset.iterator():
+            answers = {answer['id']: display_volunteer_answer(answer['value']) for answer in app.answers}
+            yield (app.first_name, app.last_name, app.phone, app.national_id, jalali_display(app.birth_date),
+                   app.get_status_display(), timezone.localtime(app.created_at).isoformat(),
+                   *(answers.get(field_id, '') for field_id in columns))
+
     return excel_response(
         'volunteer-applications.xlsx',
-        ('نام', 'نام خانوادگی', 'شماره تماس', 'کد ملی', 'تاریخ تولد', 'مهارت‌ها', 'بخش', 'شیفت‌ها', 'وضعیت', 'زمان ثبت'),
-        (
-            (app.first_name, app.last_name, app.phone, app.national_id, app.birth_date, app.skills,
-             app.section.name, app.availability, app.get_status_display(), timezone.localtime(app.created_at).isoformat())
-            for app in queryset.select_related('section').iterator()
-        ),
+        ('نام', 'نام خانوادگی', 'شماره تماس', 'کد ملی', 'تاریخ تولد (شمسی)', 'وضعیت', 'زمان ثبت', *columns.values()),
+        rows(),
     )
 
 

@@ -3,7 +3,7 @@
     direction: rtl;
     min-height: 600px;
     padding: 65px 20px 80px;
-    background: #f5f7f8;
+    background: #e9dfc6;
 }
 
 .live-container {
@@ -38,7 +38,7 @@
 }
 
 .live-card {
-    background: #fff;
+    background: #f8eed9;
     border-radius: 18px;
     padding: 28px;
     box-shadow: 0 8px 30px rgba(8, 31, 43, 0.07);
@@ -116,7 +116,7 @@
 
 .live-empty {
     text-align: center;
-    background: #fff;
+    background: #f8eed9;
     border: 1px solid #e9edef;
     border-radius: 18px;
     padding: 75px 20px;

@@ -1,0 +1,15 @@
+{% extends "publications/base.html" %}
+{% block title %}خبرنامه | {{ label }}{% endblock %}
+{% block magazine %}
+<header class="mag-hero"><p class="mag-kicker">{{ label }}</p><h1>خبرنامهٔ نشریه</h1><p>با انتشار شمارهٔ تازه، پیوند مطالعه را از طریق ایمیل دریافت کنید.</p></header>
+<section class="mag-panel">
+  {% if user.is_authenticated %}
+    {% if subscribed or user.email %}
+      <form method="post" action="{% url 'publications:subscription' %}">{% csrf_token %}
+        {% if subscribed %}<p>عضویت شما فعال است.</p><button name="action" value="leave">لغو عضویت</button>
+        {% else %}<p>اعلان‌ها به ایمیل حساب شما ارسال می‌شوند.</p><button name="action" value="join">عضویت در خبرنامه</button>{% endif %}
+      </form>
+    {% else %}<p>برای عضویت، حساب شما باید ایمیل داشته باشد.</p>{% endif %}
+  {% else %}<a href="{% url 'login' %}?next={% url 'publications:newsletter' %}">برای عضویت وارد حساب شوید</a>.{% endif %}
+</section>
+{% endblock %}

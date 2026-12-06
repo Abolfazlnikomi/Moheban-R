@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from dorm_heiat.models import UnitContent
 from reports_media.assets import UPLOAD_HELP, extension, validate_cover, validate_embed, validate_upload
+from site_ui.richtext import RichTextField
 
 
 def upload_path(instance, filename):
@@ -21,7 +22,7 @@ class Gathering(UnitContent):
         HIDDEN = 'hidden', 'خارج از نمایش عمومی'
 
     title = models.CharField('عنوان', max_length=200)
-    description = models.TextField('توضیحات و شرح برنامه')
+    description = RichTextField('توضیحات و شرح برنامه')
     starts_at = models.DateTimeField('تاریخ و ساعت برگزاری', db_index=True)
     venue = models.CharField('محل برگزاری', max_length=240)
     guests = models.CharField('سخنران، مداح یا مهمان', max_length=250, blank=True)
@@ -48,7 +49,7 @@ class Gathering(UnitContent):
 
 class GatheringContent(models.Model):
     title = models.CharField('عنوان', max_length=200)
-    description = models.TextField('متن')
+    description = RichTextField('متن')
     published = models.BooleanField('منتشرشده', default=False)
     published_at = models.DateTimeField('زمان انتشار', default=timezone.now)
 

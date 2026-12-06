@@ -3,7 +3,7 @@
     direction: rtl;
     min-height: 70vh;
     padding: 65px 20px;
-    background: #f5f7f8;
+    background: #e7d8ba;
 }
 
 .donation-container {
@@ -42,7 +42,7 @@
 }
 
 .donation-card {
-    background: #ffffff;
+    background: #f9eed7;
     border-radius: 22px;
     padding: 35px;
     box-shadow: 0 10px 40px rgba(20, 45, 55, 0.07);

@@ -1,0 +1,39 @@
+{% extends "experience_writing/base.html" %}
+{% block experiences %}
+<header class="member-hero workspace-hero">
+  <div>
+    <p class="member-kicker">مدیریت تجربه‌نگاری</p>
+    <h1>دسترسی کاربران</h1>
+    <p class="member-hero-copy">برای هر حساب، حوزه‌های مجاز و امکان ثبت و ویرایش را مشخص کنید. نیازی به کارمند کردن کاربر نیست.</p>
+  </div>
+</header>
+<form class="member-glass workspace-panel workspace-form experience-search" method="get">
+  <div>
+    <label for="access-query">نام یا نام کاربری</label>
+    <input id="access-query" type="search" name="q" value="{{ query }}" maxlength="150">
+  </div>
+  <button class="member-button member-button-primary" type="submit">جست‌وجوی کاربر</button>
+</form>
+<section class="member-glass workspace-panel" aria-label="حساب‌های کاربری">
+  <ul class="experience-accounts">
+    {% for account in page %}
+      <li>
+        <div>
+          <strong>{{ account.get_full_name|default:account.username }}</strong>
+          <small><bdi>{{ account.username }}</bdi> · {% if not account.is_active %}حساب غیرفعال{% elif not account.experience_access.enabled %}بدون دسترسی{% elif account.experience_access.can_write %}مشاهده و ثبت{% else %}فقط مشاهده{% endif %}</small>
+        </div>
+        <a class="member-button workspace-neutral" href="{% url 'experience_writing:access_edit' account.pk %}">تنظیم دسترسی <bdi>{{ account.username }}</bdi></a>
+      </li>
+    {% empty %}
+      <li>کاربری پیدا نشد.</li>
+    {% endfor %}
+  </ul>
+  {% if page.has_other_pages %}
+    <nav class="workspace-pagination" aria-label="صفحه‌بندی">
+      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">صفحهٔ قبل</a>{% endif %}
+      <span>{{ page.number }} از {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">صفحهٔ بعد</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -13,8 +13,9 @@ from experience_writing.access import experience_access
 from feedback_polls.models import Feedback, FeedbackCategory, Poll, PollOption
 from night_gatherings.admin import GatheringForm
 from night_gatherings.models import Gathering, GatheringNotice, GatheringReport, ReportAsset
-from publications.models import Publication
-from registrations_campaigns.models import Campaign, CampaignEntry, CampaignField, VolunteerApplication, VolunteerSection, VolunteerSettings
+from publications.forms import IssueForm
+from publications.models import Article, ArticleCategory, ArticleComment, ArticleTag, MagazineProfile, Publication
+from registrations_campaigns.models import Campaign, CampaignEntry, CampaignField, VolunteerApplication, VolunteerSettings
 from reports_media.models import Category, Event, MediaFile, MediaPost, Tag
 from site_info.models import FooterSettings, SocialLink
 
@@ -80,7 +81,15 @@ EDITORIAL = ('title', 'summary', 'description', 'published', 'published_at', 'is
 EDITORIAL_COLUMNS = ('published', 'published_at')
 RESOURCES = (
     Resource(Announcement, (*EDITORIAL, 'gathering'), EDITORIAL_COLUMNS, ('title', 'description'), AnnouncementForm),
-    Resource(Publication, EDITORIAL, EDITORIAL_COLUMNS, ('title', 'description'), UnitContentForm),
+    Resource(Publication, ('number', 'edition', *EDITORIAL, 'pdf'), ('number', *EDITORIAL_COLUMNS),
+             ('title', 'description', 'edition'), IssueForm),
+    Resource(MagazineProfile, ('name', 'frequency', 'publisher', 'editor', 'staff', 'about', 'email', 'contact_url')),
+    Resource(Article, ('title', 'author', 'summary', 'body', 'category', 'tags', 'position', 'published'),
+             ('category', 'position', 'published'), ('title', 'body'), parent=Publication, parent_field='issue'),
+    Resource(ArticleCategory, ('name',), search=('name',)),
+    Resource(ArticleTag, ('name',), search=('name',)),
+    Resource(ArticleComment, ('article', 'author', 'body', 'created_at', 'approved'), ('article', 'approved', 'created_at'),
+             ('article__title', 'body')),
     Resource(MediaPost, ('title', 'summary', 'description', 'event_date', 'published_at', 'category', 'tags',
                          'events', 'kind', 'status', 'show_in_archive', 'cover', 'responsible',
                          'is_public', 'units', 'created_by', 'views'), ('kind', 'status', 'event_date'),
@@ -99,11 +108,10 @@ RESOURCES = (
              ('title', 'description'), UnitContentForm),
     Resource(CampaignEntry, ('campaign', 'full_name', 'phone', 'created_at', 'answers'),
              ('campaign', 'created_at'), ('full_name', 'phone', 'campaign__title')),
-    Resource(VolunteerSettings, ('enabled', 'require_birth_date', 'require_skills', 'require_availability')),
-    Resource(VolunteerSection, ('name', 'active'), ('active',), ('name',)),
+    Resource(VolunteerSettings, ('enabled',)),
     Resource(VolunteerApplication, ('first_name', 'last_name', 'phone', 'national_id', 'birth_date',
-                                    'skills', 'section', 'availability', 'status', 'created_at'),
-             ('section', 'status', 'created_at'), ('first_name', 'last_name', 'phone')),
+                                    'answers', 'status', 'created_at'),
+             ('phone', 'status', 'created_at'), ('first_name', 'last_name', 'phone', 'national_id')),
     Resource(Unit, ('name', 'description', 'unit_type', 'parent', 'audience', 'active'),
              ('unit_type', 'audience', 'active'), ('name', 'description')),
     Resource(UnitType, ('name',), search=('name',)),
@@ -116,7 +124,7 @@ RESOURCES = (
     Resource(FeedbackCategory, ('name', 'position'), ('position',), ('name',)),
     Resource(Poll, ('question', 'category', 'status', 'created_at'), ('category', 'status'), ('question',)),
     Resource(PollOption, ('text', 'position'), ('position',), parent=Poll, parent_field='poll'),
-    Resource(FooterSettings, ('name', 'about', 'goals', 'activities', 'contact', 'phone', 'email', 'address',
+    Resource(FooterSettings, ('logo', 'name', 'about', 'goals', 'activities', 'contact', 'phone', 'email', 'address',
                               'channel_url', 'instagram_url')),
     Resource(SocialLink, ('label', 'url', 'position'), ('position',), parent=FooterSettings, parent_field='footer'),
     Resource(MediaFile, ('file', 'embed', 'caption', 'order', 'private'), ('order', 'private'),
@@ -133,7 +141,7 @@ RESOURCES = (
 ),
 )
 BY_MODEL = {resource.model: resource for resource in RESOURCES}
-VOLUNTEER_MODELS = (VolunteerSettings, VolunteerSection, VolunteerApplication)
+VOLUNTEER_MODELS = (VolunteerSettings, VolunteerApplication)
 MODULES = {
     'announcements': ('اطلاعیه‌ها', 'bell'),
     'publications': ('نشریات', 'book'),
@@ -144,7 +152,7 @@ MODULES = {
     'dorm_heiat': ('واحدها', 'layers'),
     'auth': ('کاربران و دسترسی‌ها', 'lock'),
     'feedback_polls': ('نظرات و نظرسنجی', 'heart'),
-    'site_info': ('فوتر سایت', 'layers'),
+    'site_info': ('هویت بصری و فوتر', 'layers'),
     'live': ('پخش زنده', 'radio'),
 }
 
@@ -180,6 +188,17 @@ def workspace_modules(request):
                 'icon': 'radio',
             })
 
+        elif resource.model is VolunteerSettings:
+            config = resource.queryset(request).first()
+            if config:
+                editable = resource.allows(request, 'change', config)
+                module['models'].append({
+                    'name': resource.title,
+                    'url': resource.url('change' if editable else 'detail', obj=config),
+                    'action': 'مدیریت سؤال‌ها' if editable else 'مشاهدهٔ فرم',
+                    'icon': 'grid',
+                    'description': 'ساخت سؤال، تعیین نوع پاسخ و انتخاب سؤال‌های الزامی.',
+                })
         else:
             module['models'].append({
                 'name': resource.title,

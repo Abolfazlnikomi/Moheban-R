@@ -1,5 +1,5 @@
 <a class="portal-brand" href="{% url 'home' %}">
-  <span class="portal-brand-mark"><svg class="portal-icon" aria-hidden="true"><use href="#portal-mark"/></svg></span>
+  {% include "site_info/brand_mark.html" %}
   <span><strong>محبان</strong><small>هیئت محبان اهل‌بیت علیهم‌السلام</small></span>
 </a>
 {% url 'account' as account_url %}

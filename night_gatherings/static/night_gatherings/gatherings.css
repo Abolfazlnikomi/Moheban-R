@@ -1,15 +1,15 @@
-:root {
+.reports {
   --primary: #0e3b2f;
   --primary-light: #165b49;
   --primary-subtle: #e8f5e9;
   --accent: #d97706;
   --accent-hover: #b45309;
   --accent-subtle: #fef3c7;
-  --bg-main: #f8faf9;
-  --surface: #ffffff;
-  --border: #e2e8f0;
-  --text-main: #1e293b;
-  --text-muted: #64748b;
+  --bg-main: #efe3c9;
+  --surface: #f8eed9;
+  --border: #cdbb99;
+  --text-main: #243b2e;
+  --text-muted: #52614e;
   --danger: #ef4444;
   --radius-sm: 8px;
   --radius-md: 14px;

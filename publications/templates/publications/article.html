@@ -1,0 +1,37 @@
+{% extends "publications/base.html" %}
+{% load richtext %}
+{% block title %}{{ item.title }} | {{ label }}{% endblock %}
+{% block magazine %}
+<header class="mag-hero">
+  <p class="mag-kicker"><a href="{{ item.issue.get_absolute_url }}{{ scope.query }}">{{ item.issue.title }}</a> · {{ item.category }}</p>
+  <h1>{{ item.title }}</h1>
+  {% if item.author %}<p>نویسنده: {{ item.author }}</p>{% endif %}
+  {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+</header>
+<article class="mag-panel mag-prose">{{ item.body|rich_html }}</article>
+<section class="mag-panel">
+  <div class="mag-actions">
+    {% for tag in item.tags.all %}<a href="{% url 'publications:articles' %}?tag={{ tag.name|urlencode }}{% if scope.selected %}&amp;unit={{ scope.selected }}{% endif %}">#{{ tag.name }}</a>{% endfor %}
+  </div>
+  <h2>اشتراک‌گذاری</h2>
+  <div class="mag-actions">
+    <a href="https://t.me/share/url?url={{ canonical|urlencode }}&amp;text={{ item.title|urlencode }}" rel="noopener noreferrer">تلگرام</a>
+    <a href="https://wa.me/?text={{ canonical|urlencode }}" rel="noopener noreferrer">واتساپ</a>
+    <label>پیوند مقاله <input type="url" readonly value="{{ canonical }}" dir="ltr"></label>
+  </div>
+</section>
+<section class="mag-panel">
+  <h2>امتیاز و نظرات</h2>
+  {% if scores.count %}<p>{{ scores.average|floatformat:1 }} از ۵ · {{ scores.count }} رأی</p>{% else %}<p>هنوز رأیی ثبت نشده است.</p>{% endif %}
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'publications:rate' item.issue_id item.pk %}" class="mag-actions">{% csrf_token %}{{ rating_form }}<button type="submit">ذخیرهٔ امتیاز</button></form>
+    <form method="post" action="{% url 'publications:comment' item.issue_id item.pk %}" class="mag-comment">{% csrf_token %}{{ comment_form }}<button type="submit">ثبت نظر برای بررسی</button></form>
+  {% else %}
+    <p><a href="{% url 'login' %}?next={{ item.get_absolute_url|urlencode }}">برای ثبت نظر یا امتیاز وارد شوید</a>.</p>
+  {% endif %}
+  {% for note in comments %}
+    <article class="mag-note mag-prose"><strong>{{ note.author.get_full_name|default:note.author.get_username }}</strong>{{ note.body|rich_html }}</article>
+  {% empty %}<p>هنوز نظر تأییدشده‌ای وجود ندارد.</p>{% endfor %}
+  {% include "publications/pagination.html" with page=comments %}
+</section>
+{% endblock %}

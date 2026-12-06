@@ -1,6 +1,7 @@
 
 from django.conf import settings
 from django.db import models
+from site_ui.richtext import RichTextField
 
 
 class DonationSettings(models.Model):
@@ -10,7 +11,7 @@ class DonationSettings(models.Model):
         verbose_name="عنوان صفحه"
     )
 
-    description = models.TextField(
+    description = RichTextField(
         blank=True,
         verbose_name="توضیحات"
     )

@@ -1,6 +1,6 @@
 
 {% extends "site_ui/base.html" %}
-{% load static %}
+{% load static richtext %}
 
 {% block title %}پخش زنده | محبان{% endblock %}
 
@@ -36,9 +36,7 @@
                     <h2>{{ live_stream.title }}</h2>
 
                     {% if live_stream.description %}
-                        <p class="live-description">
-                            {{ live_stream.description }}
-                        </p>
+                        <div class="live-description">{{ live_stream.description|rich_html }}</div>
                     {% endif %}
 
                 </div>

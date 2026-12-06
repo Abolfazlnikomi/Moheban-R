@@ -51,7 +51,8 @@
         <button class="portal-icon-button portal-menu-toggle" type="button" data-portal-open aria-label="باز کردن منوی حساب" aria-controls="account-menu" aria-expanded="false" aria-haspopup="dialog">
           <svg class="portal-icon" aria-hidden="true"><use href="#portal-menu"/></svg>
         </button>
-        <span>حساب کاربری <span class="portal-topbar-separator" aria-hidden="true">/</span> <strong>{% block portal_title %}{% endblock %}</strong></span>
+        {% include "site_info/brand_mark.html" with logo_class="portal-mobile-logo" %}
+        <span><span class="portal-topbar-crumb">حساب کاربری <span class="portal-topbar-separator" aria-hidden="true">/</span> </span><strong>{% block portal_title %}{% endblock %}</strong></span>
       </div>
       <a class="portal-site-link" href="{% url 'home' %}">بازگشت به سایت <svg class="portal-icon" aria-hidden="true"><use href="#portal-arrow"/></svg></a>
     </header>

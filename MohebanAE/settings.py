@@ -60,7 +60,7 @@ ROOT_URLCONF = 'MohebanAE.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates' / 'overrides'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -68,6 +68,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'dorm_heiat.context_processors.unit_menu',
+                'site_ui.context_processors.site_theme',
             ],
         },
     },
@@ -113,6 +114,8 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+EXPERIENCE_MEDIA_ROOT = BASE_DIR / 'private_media' / 'experiences'
+PUBLICATION_PDF_ROOT = BASE_DIR / 'private_media' / 'publications'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

@@ -1,0 +1,12 @@
+{% extends "workspace/volunteer_base.html" %}
+{% block volunteer %}
+  <form class="volunteer-card" method="post">
+    <h1>تغییر وضعیت درخواست {{ object }}</h1>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="volunteer-actions">
+      <button type="submit">ذخیرهٔ وضعیت</button>
+      <a href="{{ cancel_url }}">انصراف</a>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="132" viewBox="0 0 184 132" fill="none">
+  <g stroke="#efd49f" stroke-linejoin="round">
+    <path opacity=".36" d="M32 119V71c0-28 36-39 60-63 24 24 60 35 60 63v48M43 119V73c0-24 31-33 49-53 18 20 49 29 49 53v46M24 119h136"/>
+    <path opacity=".72" d="M54 119V76c0-20 22-27 38-43 16 16 38 23 38 43v43" fill="#efd49f" fill-opacity=".08"/>
+    <path opacity=".54" d="m92 58 5 13 13 5-13 5-5 13-5-13-13-5 13-5 5-13Z"/>
+    <path opacity=".42" d="m25 38 4 5-4 5-4-5 4-5Zm134 0 4 5-4 5-4-5 4-5Z"/>
+    <path opacity=".45" d="M65 126h54"/>
+  </g>
+</svg>

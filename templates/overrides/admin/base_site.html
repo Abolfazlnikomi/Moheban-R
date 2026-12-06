@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% load static site_footer %}
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'site_ui/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'site_info/brand.css' %}">
+  <link rel="stylesheet" href="{% static 'site_ui/admin-theme.css' %}">
+{% endblock %}
+{% block extrahead %}
+  {{ block.super }}
+  {% site_brand as brand %}<link rel="icon" href="{{ brand.logo_url }}">
+{% endblock %}
+{% block branding %}
+  {% site_brand as brand %}
+  <div id="site-name"><a href="{% url 'admin:index' %}">{% include "site_info/brand_mark.html" %}{{ site_header }}</a></div>
+{% endblock %}

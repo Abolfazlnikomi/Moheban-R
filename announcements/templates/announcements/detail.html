@@ -1,4 +1,5 @@
 {% extends "site_ui/base.html" %}
+{% load richtext %}
 {% load static %}
 
 {% block title %}{{ item.title }} | اطلاعیه‌ها{% endblock %}
@@ -39,7 +40,7 @@
     {% endif %}
 
     <div class="announcement-body">
-      {{ item.description|linebreaks }}
+      {{ item.description|rich_html }}
     </div>
 
     {% if gathering %}

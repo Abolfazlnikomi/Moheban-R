@@ -7,6 +7,7 @@
     margin: 0 auto;
 }
 
+
 /* سربرگ */
 .live-header {
     display: flex;
@@ -85,7 +86,7 @@
 
 /* کارت فرم */
 .live-form-card {
-    background: #fff;
+    background: #f8eed9;
     border: 1px solid #e5eee9;
     border-radius: 20px;
     box-shadow: 0 5px 22px rgba(20, 60, 48, .045);

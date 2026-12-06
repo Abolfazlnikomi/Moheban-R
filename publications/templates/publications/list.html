@@ -1,23 +1,27 @@
-{% extends "site_ui/base.html" %}
-{% block title %}{{ label }}{% endblock %}
-{% block content %}
-<main class="account-panel unit-page">
+{% extends "publications/base.html" %}
+{% block magazine %}
+<header class="mag-hero">
+  <p class="mag-kicker">نشریهٔ الکترونیک</p>
   <h1>{{ label }}</h1>
-  {% include "site_ui/filter_form.html" %}
+  {% if profile.frequency %}<p>{{ profile.frequency }}</p>{% endif %}
+</header>
+<h2>آرشیو شماره‌ها</h2>
+<form class="mag-panel mag-actions" method="get">
+  {% include "site_ui/unit_select.html" %}
+  <label>سال شمسی <select name="year"><option value="">همهٔ سال‌ها</option>{% for choice in years %}<option value="{{ choice }}"{% if choice == year %} selected{% endif %}>{{ choice }}</option>{% endfor %}</select></label>
+  <label>شمارهٔ مسلسل <input name="number" inputmode="numeric" value="{{ number }}" maxlength="10"></label>
+  <button type="submit">نمایش</button>
+  {% if year or number %}<a href="{% url 'publications:list' %}{{ scope.query }}">پاک کردن فیلتر</a>{% endif %}
+</form>
+<div class="mag-grid">
   {% for item in page %}
-    <article>
-      <h2><a href="{{ item.get_absolute_url }}{{ scope.query }}">{{ item.title }}</a></h2>
+    <article class="mag-panel mag-issue">
+      <p class="mag-kicker">{% if item.number %}شمارهٔ {{ item.number }} · {% endif %}{{ item.edition|default:item.shamsi_date }}</p>
+      <h3><a href="{{ item.get_absolute_url }}{{ scope.query }}">{{ item.title }}</a></h3>
       <p>{{ item.summary }}</p>
+      {% if item.pdf %}<small>نسخهٔ وب و PDF</small>{% else %}<small>نسخهٔ وب</small>{% endif %}
     </article>
-  {% empty %}
-    <p>محتوایی برای نمایش پیدا نشد.</p>
-  {% endfor %}
-  {% if page.has_other_pages %}
-    <nav aria-label="صفحه‌بندی">
-      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}{% if scope.selected %}&amp;unit={{ scope.selected }}{% endif %}">صفحهٔ قبل</a>{% endif %}
-      <span>{{ page.number }} از {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}<a href="?page={{ page.next_page_number }}{% if scope.selected %}&amp;unit={{ scope.selected }}{% endif %}">صفحهٔ بعد</a>{% endif %}
-    </nav>
-  {% endif %}
-</main>
+  {% empty %}<p>محتوایی برای نمایش پیدا نشد.</p>{% endfor %}
+</div>
+{% include "publications/pagination.html" %}
 {% endblock %}

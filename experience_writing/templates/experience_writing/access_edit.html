@@ -1,0 +1,18 @@
+{% extends "experience_writing/base.html" %}
+{% block experiences %}
+<header class="member-hero workspace-hero">
+  <div>
+    <p class="member-kicker">مدیریت دسترسی</p>
+    <h1>دسترسی <bdi>{{ target.get_full_name|default:target.username }}</bdi></h1>
+    <p class="member-hero-copy">برای دسترسی فقط خواندنی، ثبت و ویرایش را غیرفعال کنید. برداشتن تیک دسترسی، مشاهدهٔ تجربه‌ها و فایل‌هایشان را هم قطع می‌کند.</p>
+  </div>
+</header>
+<form class="member-glass workspace-panel workspace-form experience-editor" method="post">
+  {% csrf_token %}
+  {{ form }}
+  <div class="workspace-actions">
+    <button class="member-button member-button-primary" type="submit">ذخیرهٔ دسترسی</button>
+    <a class="member-button workspace-neutral" href="{% url 'experience_writing:access_list' %}">بازگشت به کاربران</a>
+  </div>
+</form>
+{% endblock %}

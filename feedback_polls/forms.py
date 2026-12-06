@@ -7,7 +7,6 @@ class FeedbackForm(forms.ModelForm):
     class Meta:
         model = Feedback
         fields = ('category', 'kind', 'title', 'body')
-        widgets = {'body': forms.Textarea(attrs={'rows': 5})}
 
 
 class ModerationFilter(forms.Form):
