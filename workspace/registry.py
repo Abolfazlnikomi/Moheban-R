@@ -146,7 +146,7 @@ MODULES = {
     'announcements': ('اطلاعیه‌ها', 'bell'),
     'publications': ('نشریات', 'book'),
     'reports_media': ('گزارش‌ها و رسانه', 'media'),
-    'night_gatherings': ('تجمعات شبانه', 'calendar'),
+    'night_gatherings': (' فعالیت ها', 'calendar'),
     'registrations_campaigns': ('پویش‌ها', 'flag'),
     'volunteers': ('ثبت‌نام خُدام', 'heart'),
     'dorm_heiat': ('واحدها', 'layers'),
