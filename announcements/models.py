@@ -1,6 +1,8 @@
+
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.urls import reverse
 
@@ -12,6 +14,10 @@ def image_path(instance, filename):
     return f'announcements/{uuid4().hex}{extension(filename)}'
 
 
+def video_path(instance, filename):
+    return f'announcements/videos/{uuid4().hex}{extension(filename)}'
+
+
 class Announcement(EditorialContent):
     cover = models.ImageField(
         'عکس شاخص',
@@ -19,11 +25,24 @@ class Announcement(EditorialContent):
         validators=[validate_cover],
         blank=True,
     )
+
+    video = models.FileField(
+        'ویدئوی اطلاعیه',
+        upload_to=video_path,
+        validators=[
+            FileExtensionValidator(
+                allowed_extensions=['mp4', 'webm', 'ogg'],
+            )
+        ],
+        blank=True,
+    )
+
     expires_at = models.DateTimeField(
         'زمان انقضا',
         blank=True,
         null=True,
     )
+
     gathering = models.ForeignKey(
         'night_gatherings.Gathering',
         models.SET_NULL,
@@ -39,7 +58,12 @@ class Announcement(EditorialContent):
 
     def clean(self):
         super().clean()
-        if self.expires_at and self.published_at and self.expires_at <= self.published_at:
+
+        if (
+            self.expires_at
+            and self.published_at
+            and self.expires_at <= self.published_at
+        ):
             raise ValidationError({
                 'expires_at': 'زمان انقضا باید بعد از زمان انتشار باشد.'
             })
@@ -54,6 +78,7 @@ class AnnouncementImage(models.Model):
         models.CASCADE,
         related_name='images',
     )
+
     file = models.ImageField(
         'تصویر',
         upload_to=image_path,

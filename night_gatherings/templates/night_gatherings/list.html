@@ -1,9 +1,9 @@
 {% extends "night_gatherings/layout.html" %}
-{% block title %}تجمعات شبانه{% endblock %}
+{% block title %}فعالیت ها {% endblock %}
 {% block gatherings %}
 <header class="hero">
-  <h1>تجمعات شبانه</h1>
-  <p>اطلاعیه‌ها و گزارش‌های تجمعات خوابگاه‌ها و واحدهای هیئت</p>
+  <h1> فعالیت ها</h1>
+  <p>اطلاعیه‌ها و گزارش‌های فعالیت ها خوابگاه‌ها و واحدهای هیئت</p>
 </header>
 <form method="get" class="filters unit-filter">
   {% if archived %}<input type="hidden" name="show" value="archive">{% endif %}
@@ -16,7 +16,7 @@
   <a href="?show=archive{% if selected %}&amp;unit={{ selected }}{% endif %}"{% if archived %} aria-current="page"{% endif %}>آرشیو برگزارشده‌ها</a>
 </nav>
 {% endwith %}
-<h2>{% if archived %}تجمعات برگزارشده{% else %}تجمعات پیش‌رو{% endif %}</h2>
+<h2>{% if archived %}فعالیت های برگزارشده{% else %}فعالیت های پیش‌رو{% endif %}</h2>
 <div class="cards">
   {% for gathering in page %}
     <article class="card">
@@ -37,7 +37,7 @@
       </div>
     </article>
   {% empty %}
-    <p>تجمعی مطابق این فیلتر پیدا نشد.</p>
+    <p>فعالیتی مطابق این فیلتر پیدا نشد.</p>
   {% endfor %}
 </div>
 {% if page.has_other_pages %}

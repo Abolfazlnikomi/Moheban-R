@@ -31,8 +31,8 @@ class Gathering(UnitContent):
 
     class Meta:
         ordering = ('-starts_at', '-pk')
-        verbose_name = 'تجمع شبانه'
-        verbose_name_plural = 'تجمعات شبانه'
+        verbose_name = 'فعالیت ها'
+        verbose_name_plural = 'فعالیت ها'
         permissions = [('publish_gathering', 'Can publish or hide night gatherings')]
 
     def __str__(self):
@@ -73,8 +73,8 @@ class GatheringNotice(GatheringContent):
     poster = models.FileField('پوستر اطلاعیه', upload_to=upload_path, validators=[validate_cover], blank=True)
 
     class Meta(GatheringContent.Meta):
-        verbose_name = 'اطلاعیهٔ تجمع'
-        verbose_name_plural = 'اطلاعیه‌های تجمعات'
+        verbose_name = 'اطلاعیه فعالیت ها'
+        verbose_name_plural = ' اطلاعیه های فعالیت ها'
         permissions = [('publish_gatheringnotice', 'Can publish night gathering notices')]
 
 
@@ -83,8 +83,8 @@ class GatheringReport(GatheringContent):
     summary = models.TextField('شرح کوتاه', max_length=600, blank=True)
 
     class Meta(GatheringContent.Meta):
-        verbose_name = 'گزارش تجمع'
-        verbose_name_plural = 'گزارش‌های تجمعات'
+        verbose_name = ' گزارش فعالیت'
+        verbose_name_plural = ' گزارش های فعالیت '
         permissions = [('publish_gatheringreport', 'Can publish night gathering reports')]
 
     @classmethod

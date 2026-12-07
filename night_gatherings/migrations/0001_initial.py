@@ -31,8 +31,8 @@ class Migration(migrations.Migration):
                 ('units', models.ManyToManyField(blank=True, to='dorm_heiat.unit', verbose_name='واحدهای مرتبط')),
             ],
             options={
-                'verbose_name': 'تجمع شبانه',
-                'verbose_name_plural': 'تجمعات شبانه',
+                'verbose_name': ' فعالیت ها',
+                'verbose_name_plural': ' فعالیت ها',
                 'ordering': ('-starts_at', '-pk'),
                 'permissions': [('publish_gathering', 'Can publish or hide night gatherings')],
             },

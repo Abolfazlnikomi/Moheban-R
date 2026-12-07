@@ -76,7 +76,7 @@
 
             <a href="{% url 'night_gatherings:list' %}{{ scope.query }}"
                {% if request.resolver_match.view_name == 'night_gatherings:list' %}aria-current="page"{% endif %}>
-                تجمعات شبانه
+                فعالیت ها 
             </a>
 
             <a href="{% url 'registrations_campaigns:campaigns' %}{{ scope.query }}"

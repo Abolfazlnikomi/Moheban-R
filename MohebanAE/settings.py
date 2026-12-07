@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'home_page',
     'accounts',
     'workspace',
+    'audios',
 ]
 
 MIDDLEWARE = [

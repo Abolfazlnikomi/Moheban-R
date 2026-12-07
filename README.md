@@ -12,7 +12,7 @@
 | اطلاعیه‌ها | `announcements/static/announcements/list.css` برای فهرست؛ `announcements/static/announcements/gallery.css` برای جزئیات | `announcements/templates/announcements/` |
 | آرشیو و جزئیات گزارش‌ها | تگ `<style>` داخل قالب همان صفحه | `reports_media/templates/reports_media/archive.html` و `reports_media/templates/reports_media/detail.html` |
 | نشریات | استایل عمومی؛ برای تغییر مختص نشریات، CSS را در قالب همان صفحه اضافه کنید | `publications/templates/publications/` |
-| تجمعات شبانه | `night_gatherings/static/night_gatherings/gatherings.css`؛ بعضی استایل‌های پخش‌کننده در `player.html` | `night_gatherings/templates/night_gatherings/` |
+| فعالیت ها  | `night_gatherings/static/night_gatherings/gatherings.css`؛ بعضی استایل‌های پخش‌کننده در `player.html` | `night_gatherings/templates/night_gatherings/` |
 | پویش‌ها و ثبت‌نام خُدام | `registrations_campaigns/static/registrations_campaigns/forms.css` | `registrations_campaigns/templates/registrations_campaigns/` |
 | نظرها و نظرسنجی | استایل عمومی؛ برای تغییر مختص نظرسنجی، CSS را در قالب همان صفحه اضافه کنید | `feedback_polls/templates/feedback_polls/` |
 | پخش زنده (صفحهٔ عمومی) | `live/static/live/live.css` | `live/templates/live/live_page.html` |

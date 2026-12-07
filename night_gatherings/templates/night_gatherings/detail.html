@@ -1,8 +1,8 @@
 {% extends "night_gatherings/layout.html" %}
 {% load richtext %}
-{% block title %}{{ gathering.title }} | تجمعات شبانه{% endblock %}
+{% block title %}{{ gathering.title }} | فعالیت ها{% endblock %}
 {% block gatherings %}
-<a class="back" href="{% url 'night_gatherings:list' %}{{ scope.query }}">بازگشت به تجمعات شبانه</a>
+<a class="back" href="{% url 'night_gatherings:list' %}{{ scope.query }}">بازگشت به فعالیت ها </a>
 <article class="detail">
   <header class="hero">
     <h1>{{ gathering.title }}</h1>
